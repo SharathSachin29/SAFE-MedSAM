@@ -1,16 +1,22 @@
 # Changelog — SAFE-MedSAM
 
-## `v2.0.0-backend` (`development/safe-medsam-backend-v2`)
-### Fixed
-- **P1 — Prostate `B8` Linear Z-Score Threshold Fix (`db034a8`):** Replaced erroneous `sigmoid(z)` vs linear z-score threshold comparison with the original standalone strict `z > risk_threshold` check; restored full `B7` catastrophe protection guards (`area_collapse`, `fg_expansion`, `post_fg >= 0.99`, invalid/non-finite adapter params & features); exposed `b8_risk_display_sigmoid` separately as an uncalibrated display value. Replay disagreements across `2,184` slices dropped from **`273` → `1`** (`I2CVB_Case14 z=24`, confirmed B7 area collapse in saved CSV; `0` unexplained).
-- **Windows Launcher Fix (`Start-SAFE-MedSAM-Backend.cmd`):** Fixed repo root resolution (`%SCRIPT_DIR%.`) and moved WSL startup logic into `scripts/win_launch_backend.sh` (LF line endings) to eliminate inline escaping bugs.
-
+## `v3.0.0-research` (`research/safe-medsam-v3`)
 ### Added
-- **P2 Cardiac Safety Research (`SAFE-MedSAM-Safety-Audit/P2-Cardiac`):** Pre-registered SHA-256-hashed protocol; evaluated `P2-A`..`P2-F` on `5,688` saved obs (`N=316` patients) + `960` RTX 3050 GPU stress-test obs (`peak 1,625.47 MiB`, `100%` rollback). Confirmed `param_drift` collapse (`AUROC 0.20–0.30`) and conservative-regime AUROC–utility paradox.
-- **P3 Prostate Safety Research (`SAFE-MedSAM-Safety-Audit/P3-Prostate`):** Pre-registered SHA-256-hashed protocol; evaluated `2,184` slices across 5 outer LOSO folds (`HK` missing per-slice CSV disclosed); live FP32 vs FP16 probe (`0/4` flips, `3–12` px diff) + `I2CVB_Case14 z=24` resolution.
-- **P4 Comprehensive Validation:** `19/19` unit/regression tests, `20` alternating GPU model switches (zero drift, flat `2,761.73 MiB` peak), concurrent requests, simulated OOM recovery, missing temp checkpoint (`503`), native NIfTI geometry, and `85/85` original checkpoint SHA-256 integrity check.
-- **P5 Statistical Validation & Figures:** Compliance matrix, ablation study, negative-transfer analysis, failure-case analysis, `P5_FINAL_METRICS.csv`, and **15 publication-quality figures** (`docs/figures/fig01`–`fig15`, 300 DPI PNG + PDF + SVG).
-- **P6 Offline & Portability:** Genuine Linux `unshare -rn` network-namespace isolated offline GPU inference test (**PASS**), dependency audit, checkpoint restoration guide, and path-portability scan.
+- **P8 Prostate Automatic Localization Audit (6 Sites, `n=116` pts, Zero Retraining):**
+  - Discovered that noisy distant blobs inflate `L0` union boxes: single-slice **`L3` (largest CC)** jumps 6-site macro 3D Dice **`0.6284 → 0.6956` (`+6.72 pp` macro / `+7.71 pp` pt-wt, 95% CI `[+5.93, +9.50] pp`)**, HD95 `33.17 → 27.32 mm`!
+  - Volume-context **`L5` (`L3` + longest-run gap≤2 interpolation)** reaches **`0.7071` (`+8.77 pp` pt-wt)**, slashing HD95 **`33.17 → 20.78 mm` (`-12.39 mm`)** and lifting worst site `I2CVB` **`0.4398 → 0.6158` (`+17.60 pp`)**.
+  - Quantified `pad=12` vs `pad=4` oracle penalty (**`-5.00 pp`**: `0.9391 → 0.8891` with frozen `B1`).
+  - Added strictly opt-in `largest_cc=False` parameter in `backend/engines/prostate/preprocessing.py` (default `L0` preserved for P1–P7 parity) + 3 unit tests (`tests/test_p8_localization_modes.py`).
+- **P9 Benefit-Aware Safety Research (Strictly Source-Only):**
+  - Continuous `ΔDice` expected-gain regression (`Ridge`/`Huber`) flipped cardiac C1 `excess_vs_m9` from `-0.00027 → +0.000138` and beat `Always_Accept` in **`16/16`** cardiac C2 stress-test vendor-regime cells (`Huber ρ = +0.3440`, `p = 4.52e-8` at `5, 5e-4`).
+  - Documented honest prostate OOD failure (`R² = -0.0943`) and clarified cross-organ `entropy_delta` Spearman correlation sign (both negative!).
+- **P10 External Validation Audit & P11 MD4 Compliance Matrix:**
+  - Verified against original `md4.pdf` rubric weights (`68.5/100` strict provisional; `7.81/10` excluding unwritten paper/submission bonus) and Crossref-verified literature log (`32` journal + `20` comparators).
+- **7 New Publication-Quality Figures (`docs/figures/fig16`–`fig22`, PNG 300 DPI + PDF + SVG)** — **22 total figures (`66` files)**.
+- **Consolidated Summary & Candidate Matrix:** `docs/P12_CONSOLIDATED_RESEARCH_SUMMARY.md`, `docs/P12_CANDIDATE_CLASSIFICATION.md`, `docs/P12_PROPOSED_RETRAINING_PLAN.md`.
+
+## `v2.0.0-backend` (`main` @ `3f1567e`)
+- P1 prostate `B8` linear z-score fix (`db034a8`), P2/P3 safety audits, P4 20-switch GPU validation, P5 `fig01`–`fig15`, P6 `unshare -rn` offline test & fixed Windows launcher, P7 PR #1/#2 merged & clean-clone verified.
 
 ## `v1.0.0-backend` (`main` @ `7fbde79`)
-- Initial dual-organ FastAPI backend integrating `SAFE-MedSAM-MnMs` V1 (`LV/MYO/RV`) and `SAFE-MedSAM` V1/V2 (`whole_gland`) over a single shared frozen MedSAM ViT-B backbone.
+- Initial dual-organ FastAPI backend integrating `SAFE-MedSAM-MnMs` V1 (`LV/MYO/RV`) and `SAFE-MedSAM` V1/V2 (`whole_gland`).
