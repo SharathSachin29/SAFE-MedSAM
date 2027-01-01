@@ -1,0 +1,59 @@
+# SAFE-MedSAM Integrated Backend — .gitignore
+
+# Python & environments
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+*.egg-info/
+.venv/
+venv/
+env/
+medsam_env/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+
+# Secrets & local configuration
+.env
+.env.*
+!.env.example
+configs/local_paths.json
+*.key
+*.pem
+*.token
+
+# Runtime outputs, logs, uploads, masks, local audit reports & backups
+runtime/
+logs/
+*.log
+
+# Model weights (large binaries — never commit to Git)
+weights/*.pth
+weights/*.pt
+weights/*.safetensors
+weights/*.tar.gz
+weights/**/*.pth
+weights/**/*.pt
+weights/**/*.safetensors
+checkpoints/
+*.pth
+*.pt
+*.safetensors
+*.ckpt
+
+# Medical imaging data & derived caches (strictly prohibited)
+data/
+*.nii
+*.nii.gz
+*.mhd
+*.raw
+*.dcm
+*.npz
+*.npy
+
+# IDE / OS
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db

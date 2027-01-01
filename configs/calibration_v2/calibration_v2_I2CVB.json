@@ -1,0 +1,222 @@
+{
+  "calibration_version": "safe_medsam_v2.0",
+  "held_out_target_site": "I2CVB",
+  "target_excluded_verified": true,
+  "selected_b8_candidate": "B8_drift_cov90",
+  "harm_threshold": 0.005,
+  "tta_config": {
+    "num_steps": 3,
+    "lr": 0.0005,
+    "weight_decay": 0.0,
+    "lambda_entropy": 1.0,
+    "lambda_consistency": 1.0,
+    "num_box_perturbations": 2,
+    "max_shift_frac": 0.05,
+    "max_scale_frac": 0.05,
+    "max_grad_norm": 1.0,
+    "episodic": true,
+    "seed": 42
+  },
+  "B5_legacy_thresholds": {
+    "min_fg_ratio": 0.0001,
+    "max_fg_ratio": 0.85,
+    "max_relative_fg_change": 0.13275980988021913,
+    "min_pre_post_dice": 0.9274630358668065,
+    "max_prompt_consistency_l2": 0.0006920878484379501,
+    "max_adapter_drift": 0.3100195658412358,
+    "min_post_entropy": 0.0,
+    "max_post_entropy": 0.0020440363790839916
+  },
+  "B5_legacy_meta": {
+    "n_slices": 60,
+    "prompt_mode": "perturbed",
+    "quantile": 0.9
+  },
+  "source_predicted": {
+    "coverage": {
+      "version": "safe_medsam_v2.0",
+      "method": "B8_drift_cov90",
+      "held_out_target_site": "I2CVB",
+      "target_excluded_verified": true,
+      "prompt_mode": "source_predicted",
+      "weighting": "patient_and_site_balanced",
+      "n_slices": 185,
+      "n_patients": 14,
+      "n_sites": 5,
+      "site_slice_counts": {
+        "BIDMC": 42,
+        "BMC": 47,
+        "HK": 25,
+        "RUNMC": 45,
+        "UCL": 26
+      },
+      "site_patient_counts": {
+        "BIDMC": 2,
+        "BMC": 4,
+        "HK": 2,
+        "RUNMC": 4,
+        "UCL": 2
+      },
+      "patient_slice_counts": {
+        "BIDMC_Case06": 26,
+        "BIDMC_Case08": 16,
+        "BMC_Case03": 14,
+        "BMC_Case09": 10,
+        "BMC_Case10": 13,
+        "BMC_Case15": 10,
+        "HK_Case40": 14,
+        "HK_Case44": 11,
+        "RUNMC_Case00": 12,
+        "RUNMC_Case13": 9,
+        "RUNMC_Case14": 11,
+        "RUNMC_Case15": 13,
+        "UCL_Case01": 13,
+        "UCL_Case35": 13
+      }
+    },
+    "B6_thresholds": {
+      "min_fg_ratio": 0.0001,
+      "max_fg_ratio": 0.85,
+      "max_relative_fg_change": 0.1303863496320248,
+      "min_pre_post_dice": 0.9281894324384745,
+      "max_prompt_consistency_l2": 0.0004524157916748077,
+      "max_adapter_drift": 0.30640352956758954,
+      "min_post_entropy": 0.0,
+      "max_post_entropy": 0.0014180658356935697
+    },
+    "B6_meta": {
+      "version": "safe_medsam_v2.0",
+      "method": "B6",
+      "held_out_target_site": "I2CVB",
+      "target_excluded_verified": true,
+      "prompt_mode": "source_predicted",
+      "weighting": "patient_and_site_balanced",
+      "n_slices": 185,
+      "n_patients": 14,
+      "n_sites": 5,
+      "site_slice_counts": {
+        "BIDMC": 42,
+        "BMC": 47,
+        "HK": 25,
+        "RUNMC": 45,
+        "UCL": 26
+      },
+      "site_patient_counts": {
+        "BIDMC": 2,
+        "BMC": 4,
+        "HK": 2,
+        "RUNMC": 4,
+        "UCL": 2
+      },
+      "patient_slice_counts": {
+        "BIDMC_Case06": 26,
+        "BIDMC_Case08": 16,
+        "BMC_Case03": 14,
+        "BMC_Case09": 10,
+        "BMC_Case10": 13,
+        "BMC_Case15": 10,
+        "HK_Case40": 14,
+        "HK_Case44": 11,
+        "RUNMC_Case00": 12,
+        "RUNMC_Case13": 9,
+        "RUNMC_Case14": 11,
+        "RUNMC_Case15": 13,
+        "UCL_Case01": 13,
+        "UCL_Case35": 13
+      },
+      "quantile": 0.9,
+      "thresholds": {
+        "min_fg_ratio": 0.0001,
+        "max_fg_ratio": 0.85,
+        "max_relative_fg_change": 0.1303863496320248,
+        "min_pre_post_dice": 0.9281894324384745,
+        "max_prompt_consistency_l2": 0.0004524157916748077,
+        "max_adapter_drift": 0.30640352956758954,
+        "min_post_entropy": 0.0,
+        "max_post_entropy": 0.0014180658356935697
+      }
+    },
+    "B7_thresholds": {
+      "min_baseline_fg_for_collapse_guard": 0.0001,
+      "collapse_min_ratio_of_pre": 0.15,
+      "max_expansion_mult_of_pre": 3.0,
+      "max_fg_ratio": 0.85,
+      "max_adapter_drift": 0.470885
+    },
+    "B7_meta": {
+      "version": "safe_medsam_v2.0",
+      "method": "B7",
+      "held_out_target_site": "I2CVB",
+      "target_excluded_verified": true,
+      "prompt_mode": "source_predicted",
+      "weighting": "patient_and_site_balanced",
+      "n_slices": 185,
+      "n_patients": 14,
+      "n_sites": 5,
+      "site_slice_counts": {
+        "BIDMC": 42,
+        "BMC": 47,
+        "HK": 25,
+        "RUNMC": 45,
+        "UCL": 26
+      },
+      "site_patient_counts": {
+        "BIDMC": 2,
+        "BMC": 4,
+        "HK": 2,
+        "RUNMC": 4,
+        "UCL": 2
+      },
+      "patient_slice_counts": {
+        "BIDMC_Case06": 26,
+        "BIDMC_Case08": 16,
+        "BMC_Case03": 14,
+        "BMC_Case09": 10,
+        "BMC_Case10": 13,
+        "BMC_Case15": 10,
+        "HK_Case40": 14,
+        "HK_Case44": 11,
+        "RUNMC_Case00": 12,
+        "RUNMC_Case13": 9,
+        "RUNMC_Case14": 11,
+        "RUNMC_Case15": 13,
+        "UCL_Case01": 13,
+        "UCL_Case35": 13
+      },
+      "drift_quantile": 0.99,
+      "drift_margin": 1.5,
+      "thresholds": {
+        "min_baseline_fg_for_collapse_guard": 0.0001,
+        "collapse_min_ratio_of_pre": 0.15,
+        "max_expansion_mult_of_pre": 3.0,
+        "max_fg_ratio": 0.85,
+        "max_adapter_drift": 0.470885
+      }
+    },
+    "B8_config": {
+      "feature_names": [
+        "adapter_l2_drift"
+      ],
+      "means": [
+        0.2972197625599064
+      ],
+      "stds": [
+        0.0066089950739352836
+      ],
+      "weights": [
+        1.0
+      ],
+      "intercept": 0.0,
+      "risk_threshold": 1.3895859968034046,
+      "model_type": "single_feature",
+      "catastrophe": {
+        "min_baseline_fg_for_collapse_guard": 0.0001,
+        "collapse_min_ratio_of_pre": 0.15,
+        "max_expansion_mult_of_pre": 3.0,
+        "max_fg_ratio": 0.85,
+        "max_adapter_drift": 0.470885
+      },
+      "calibration_version": "safe_medsam_v2.0"
+    }
+  }
+}

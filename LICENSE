@@ -1,0 +1,30 @@
+Apache License
+Version 2.0, January 2004
+http://www.apache.org/licenses/
+
+Copyright 2026-2027 Sharath Sachin S (Team 51, 22AIE213 ML Capstone — SAFE-MedSAM)
+
+Licensed under the Apache License, Version 2.0 (the "License");
+you may not use this file except in compliance with the License.
+You may obtain a copy of the License at
+
+    http://www.apache.org/licenses/LICENSE-2.0
+
+Unless required by applicable law or agreed to in writing, software
+distributed under the License is distributed on an "AS IS" BASIS,
+WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+See the License for the specific language governing permissions and
+limitations under the License.
+
+---
+THIRD-PARTY & DATASET NOTICES
+
+1. Upstream MedSAM (bowang-lab/MedSAM) and medsam_vit_b.pth are licensed under Apache License 2.0.
+2. SAFE-MedSAM-MnMs (SharathSachin29/cardiac-mri) code is licensed under Apache License 2.0.
+3. SAFE-MedSAM Prostate (SharathSachin29/prostate-mri) is referenced as an academic capstone
+   research project; trained prostate checkpoints and raw MRI datasets are NOT redistributed here.
+4. Official M&Ms Cardiac MRI dataset (Campello et al., IEEE TMI 2021) is NOT covered by this
+   license and is NOT redistributed in this repository (https://www.ub.edu/mnms/).
+5. Multi-site Prostate MRI datasets (SAML: PROMISE12, NCI-ISBI 2013 / TCIA, I2CVB) and Prostate158
+   are NOT redistributed in this repository.
+6. This software is an ACADEMIC RESEARCH PROTOTYPE ONLY and is NOT cleared for clinical use.

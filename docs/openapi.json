@@ -1,0 +1,1589 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "SAFE-MedSAM Integrated Backend API",
+    "description": "Unified research backend API serving two independently trained medical MRI segmentation engines:\n- **Cardiac MRI (`SAFE-MedSAM-MnMs` V1):** LV, MYO, RV (3D/4D short-axis cine NIfTI).\n- **Prostate MRI (`SAFE-MedSAM` V1/V2):** whole_gland (3D T2w NIfTI, B0\u2013B8 modes).\n\n**Research Prototype Only:** Not cleared for clinical diagnosis or treatment. No neural network weights are merged. User must explicitly select the MRI organ.",
+    "version": "1.0.0"
+  },
+  "paths": {
+    "/api/health": {
+      "get": {
+        "tags": [
+          "Health"
+        ],
+        "summary": "Health",
+        "operationId": "health_api_health_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "type": "object",
+                  "title": "Response Health Api Health Get"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/system": {
+      "get": {
+        "tags": [
+          "System"
+        ],
+        "summary": "System Info",
+        "operationId": "system_info_api_system_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "type": "object",
+                  "title": "Response System Info Api System Get"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/system/gpu": {
+      "get": {
+        "tags": [
+          "System"
+        ],
+        "summary": "Gpu Status",
+        "operationId": "gpu_status_api_system_gpu_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "type": "object",
+                  "title": "Response Gpu Status Api System Gpu Get"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/organs": {
+      "get": {
+        "tags": [
+          "Models"
+        ],
+        "summary": "List Organs",
+        "operationId": "list_organs_api_organs_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "type": "object",
+                  "title": "Response List Organs Api Organs Get"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/models": {
+      "get": {
+        "tags": [
+          "Models"
+        ],
+        "summary": "List Models",
+        "operationId": "list_models_api_models_get",
+        "parameters": [
+          {
+            "name": "organ",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Optional filter: cardiac or prostate",
+              "title": "Organ"
+            },
+            "description": "Optional filter: cardiac or prostate"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true,
+                  "title": "Response List Models Api Models Get"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/models/unload": {
+      "post": {
+        "tags": [
+          "Models"
+        ],
+        "summary": "Unload Models",
+        "operationId": "unload_models_api_models_unload_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "anyOf": [
+                  {
+                    "$ref": "#/components/schemas/UnloadModelsRequest"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "title": "Body"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "type": "object",
+                  "title": "Response Unload Models Api Models Unload Post"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/images/upload": {
+      "post": {
+        "tags": [
+          "Images"
+        ],
+        "summary": "Upload Image",
+        "operationId": "upload_image_api_images_upload_post",
+        "requestBody": {
+          "content": {
+            "multipart/form-data": {
+              "schema": {
+                "$ref": "#/components/schemas/Body_upload_image_api_images_upload_post"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ImageUploadResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/images/{image_id}/metadata": {
+      "get": {
+        "tags": [
+          "Images"
+        ],
+        "summary": "Get Image Metadata",
+        "operationId": "get_image_metadata_api_images__image_id__metadata_get",
+        "parameters": [
+          {
+            "name": "image_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Image Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true,
+                  "title": "Response Get Image Metadata Api Images  Image Id  Metadata Get"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/images/{image_id}/slice": {
+      "get": {
+        "tags": [
+          "Images"
+        ],
+        "summary": "Get Image Slice Png",
+        "operationId": "get_image_slice_png_api_images__image_id__slice_get",
+        "parameters": [
+          {
+            "name": "image_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Image Id"
+            }
+          },
+          {
+            "name": "slice_index",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "minimum": 0,
+              "default": 0,
+              "title": "Slice Index"
+            }
+          },
+          {
+            "name": "frame_index",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "minimum": 0,
+              "default": 0,
+              "title": "Frame Index"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/sessions/{session_id}": {
+      "delete": {
+        "tags": [
+          "Images"
+        ],
+        "summary": "Delete Session",
+        "operationId": "delete_session_api_sessions__session_id__delete",
+        "parameters": [
+          {
+            "name": "session_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Session Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true,
+                  "title": "Response Delete Session Api Sessions  Session Id  Delete"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/localize": {
+      "post": {
+        "tags": [
+          "Inference"
+        ],
+        "summary": "Localize",
+        "operationId": "localize_api_localize_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/LocalizeRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LocalizeResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/segment": {
+      "post": {
+        "tags": [
+          "Inference"
+        ],
+        "summary": "Segment",
+        "operationId": "segment_api_segment_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SegmentRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SegmentResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/adapt": {
+      "post": {
+        "tags": [
+          "Inference"
+        ],
+        "summary": "Adapt",
+        "operationId": "adapt_api_adapt_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AdaptRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SegmentResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/results/{result_id}": {
+      "get": {
+        "tags": [
+          "Results"
+        ],
+        "summary": "Get Result",
+        "operationId": "get_result_api_results__result_id__get",
+        "parameters": [
+          {
+            "name": "result_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Result Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true,
+                  "title": "Response Get Result Api Results  Result Id  Get"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/results/{result_id}/mask": {
+      "get": {
+        "tags": [
+          "Results"
+        ],
+        "summary": "Get Result Mask",
+        "operationId": "get_result_mask_api_results__result_id__mask_get",
+        "parameters": [
+          {
+            "name": "result_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Result Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/results/{result_id}/overlay": {
+      "get": {
+        "tags": [
+          "Results"
+        ],
+        "summary": "Get Result Overlay",
+        "operationId": "get_result_overlay_api_results__result_id__overlay_get",
+        "parameters": [
+          {
+            "name": "result_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Result Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/results/{result_id}/export": {
+      "get": {
+        "tags": [
+          "Results"
+        ],
+        "summary": "Export Result Nifti",
+        "operationId": "export_result_nifti_api_results__result_id__export_get",
+        "parameters": [
+          {
+            "name": "result_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Result Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/": {
+      "get": {
+        "tags": [
+          "Root"
+        ],
+        "summary": "Root",
+        "operationId": "root__get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "type": "object",
+                  "title": "Response Root  Get"
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "AdaptRequest": {
+        "properties": {
+          "organ": {
+            "type": "string",
+            "enum": [
+              "cardiac",
+              "prostate"
+            ],
+            "title": "Organ",
+            "description": "Explicit MRI organ selection (no auto-classification)."
+          },
+          "image_id": {
+            "type": "string",
+            "title": "Image Id",
+            "description": "Uploaded NIfTI image identifier."
+          },
+          "model_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Model Id",
+            "description": "Optional registry model ID."
+          },
+          "slice_index": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "minimum": 0.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Slice Index",
+            "description": "Zero-based slice index (default: mid-slice)."
+          },
+          "frame_index": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "Frame Index",
+            "description": "Temporal frame index for 4D cardiac cine MRI.",
+            "default": 0
+          },
+          "structures": {
+            "anyOf": [
+              {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Structures",
+            "description": "Cardiac structures: ['LV', 'MYO', 'RV']."
+          },
+          "structure": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Structure",
+            "description": "Prostate structure: 'whole_gland'."
+          },
+          "mode": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Mode",
+            "description": "Organ-specific inference mode. Cardiac: M5_TTA, M1, locator. Prostate: B0..B8 (default B8)."
+          },
+          "enable_tta": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Enable Tta",
+            "description": "Adaptation is enabled on /api/adapt.",
+            "default": true
+          },
+          "manual_box_xyxy": {
+            "anyOf": [
+              {
+                "items": {
+                  "type": "number"
+                },
+                "type": "array",
+                "maxItems": 4,
+                "minItems": 4
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Manual Box Xyxy",
+            "description": "Optional manual box prompt [x1, y1, x2, y2] in canonical slice pixel coordinates."
+          },
+          "seed": {
+            "type": "integer",
+            "maximum": 2147483647.0,
+            "minimum": 0.0,
+            "title": "Seed",
+            "description": "Deterministic RNG seed for episodic TTA perturbations.",
+            "default": 42
+          },
+          "include_overlays": {
+            "type": "boolean",
+            "title": "Include Overlays",
+            "description": "Include base64 PNG overlay(s) inline in the JSON response.",
+            "default": true
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "organ",
+          "image_id"
+        ],
+        "title": "AdaptRequest",
+        "description": "Explicit alias enforcing test-time adaptation enabled on /api/adapt."
+      },
+      "Body_upload_image_api_images_upload_post": {
+        "properties": {
+          "file": {
+            "type": "string",
+            "format": "binary",
+            "contentMediaType": "application/octet-stream",
+            "title": "File"
+          },
+          "session_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Session Id"
+          }
+        },
+        "type": "object",
+        "required": [
+          "file"
+        ],
+        "title": "Body_upload_image_api_images_upload_post"
+      },
+      "HTTPValidationError": {
+        "properties": {
+          "detail": {
+            "items": {
+              "$ref": "#/components/schemas/ValidationError"
+            },
+            "type": "array",
+            "title": "Detail"
+          }
+        },
+        "type": "object",
+        "title": "HTTPValidationError"
+      },
+      "ImageUploadResponse": {
+        "properties": {
+          "request_id": {
+            "type": "string",
+            "title": "Request Id"
+          },
+          "image_id": {
+            "type": "string",
+            "title": "Image Id"
+          },
+          "session_id": {
+            "type": "string",
+            "title": "Session Id"
+          },
+          "shape": {
+            "items": {
+              "type": "integer"
+            },
+            "type": "array",
+            "title": "Shape"
+          },
+          "ndim": {
+            "type": "integer",
+            "title": "Ndim"
+          },
+          "zooms_mm": {
+            "items": {
+              "type": "number"
+            },
+            "type": "array",
+            "title": "Zooms Mm"
+          },
+          "orig_axcodes": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Orig Axcodes"
+          },
+          "dtype": {
+            "type": "string",
+            "title": "Dtype"
+          },
+          "num_slices": {
+            "type": "integer",
+            "title": "Num Slices"
+          },
+          "num_frames": {
+            "type": "integer",
+            "title": "Num Frames"
+          },
+          "suggested_mid_slice": {
+            "type": "integer",
+            "title": "Suggested Mid Slice"
+          },
+          "file_size_bytes": {
+            "type": "integer",
+            "title": "File Size Bytes"
+          },
+          "disclaimer": {
+            "type": "string",
+            "title": "Disclaimer",
+            "default": "Academic research prototype only \u2014 not for clinical use. User must explicitly select cardiac or prostate MRI."
+          }
+        },
+        "type": "object",
+        "required": [
+          "request_id",
+          "image_id",
+          "session_id",
+          "shape",
+          "ndim",
+          "zooms_mm",
+          "orig_axcodes",
+          "dtype",
+          "num_slices",
+          "num_frames",
+          "suggested_mid_slice",
+          "file_size_bytes"
+        ],
+        "title": "ImageUploadResponse"
+      },
+      "LocalizeRequest": {
+        "properties": {
+          "organ": {
+            "type": "string",
+            "enum": [
+              "cardiac",
+              "prostate"
+            ],
+            "title": "Organ",
+            "description": "Explicit MRI organ selection (no auto-classification)."
+          },
+          "image_id": {
+            "type": "string",
+            "title": "Image Id",
+            "description": "Uploaded NIfTI image identifier from /api/images/upload."
+          },
+          "model_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Model Id",
+            "description": "Optional registry model ID; defaults to fixed validated model for the organ."
+          },
+          "slice_index": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "minimum": 0.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Slice Index",
+            "description": "Zero-based slice index (default: mid-slice)."
+          },
+          "frame_index": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "Frame Index",
+            "description": "Temporal frame index for 4D cardiac cine MRI (ignored for 3D).",
+            "default": 0
+          },
+          "structures": {
+            "anyOf": [
+              {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Structures",
+            "description": "Cardiac structures subset: LV, MYO, RV."
+          },
+          "structure": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Structure",
+            "description": "Single structure: whole_gland for prostate."
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "organ",
+          "image_id"
+        ],
+        "title": "LocalizeRequest"
+      },
+      "LocalizeResponse": {
+        "properties": {
+          "request_id": {
+            "type": "string",
+            "title": "Request Id"
+          },
+          "organ": {
+            "type": "string",
+            "title": "Organ"
+          },
+          "model_id": {
+            "type": "string",
+            "title": "Model Id"
+          },
+          "image_id": {
+            "type": "string",
+            "title": "Image Id"
+          },
+          "slice_index": {
+            "type": "integer",
+            "title": "Slice Index"
+          },
+          "frame_index": {
+            "type": "integer",
+            "title": "Frame Index"
+          },
+          "image_hw": {
+            "items": {
+              "type": "integer"
+            },
+            "type": "array",
+            "title": "Image Hw"
+          },
+          "boxes_xyxy": {
+            "additionalProperties": {
+              "anyOf": [
+                {
+                  "items": {
+                    "type": "integer"
+                  },
+                  "type": "array"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "type": "object",
+            "title": "Boxes Xyxy"
+          },
+          "locator_confidences": {
+            "additionalProperties": {
+              "type": "number"
+            },
+            "type": "object",
+            "title": "Locator Confidences"
+          },
+          "detected_structures": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Detected Structures"
+          },
+          "missing_structures": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Missing Structures"
+          },
+          "latency_ms": {
+            "type": "number",
+            "title": "Latency Ms"
+          },
+          "model_switched": {
+            "type": "boolean",
+            "title": "Model Switched"
+          },
+          "vram": {
+            "additionalProperties": true,
+            "type": "object",
+            "title": "Vram"
+          },
+          "warnings": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Warnings"
+          }
+        },
+        "type": "object",
+        "required": [
+          "request_id",
+          "organ",
+          "model_id",
+          "image_id",
+          "slice_index",
+          "frame_index",
+          "image_hw",
+          "boxes_xyxy",
+          "locator_confidences",
+          "detected_structures",
+          "missing_structures",
+          "latency_ms",
+          "model_switched",
+          "vram"
+        ],
+        "title": "LocalizeResponse"
+      },
+      "SegmentRequest": {
+        "properties": {
+          "organ": {
+            "type": "string",
+            "enum": [
+              "cardiac",
+              "prostate"
+            ],
+            "title": "Organ",
+            "description": "Explicit MRI organ selection (no auto-classification)."
+          },
+          "image_id": {
+            "type": "string",
+            "title": "Image Id",
+            "description": "Uploaded NIfTI image identifier."
+          },
+          "model_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Model Id",
+            "description": "Optional registry model ID."
+          },
+          "slice_index": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "minimum": 0.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Slice Index",
+            "description": "Zero-based slice index (default: mid-slice)."
+          },
+          "frame_index": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "Frame Index",
+            "description": "Temporal frame index for 4D cardiac cine MRI.",
+            "default": 0
+          },
+          "structures": {
+            "anyOf": [
+              {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Structures",
+            "description": "Cardiac structures: ['LV', 'MYO', 'RV']."
+          },
+          "structure": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Structure",
+            "description": "Prostate structure: 'whole_gland'."
+          },
+          "mode": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Mode",
+            "description": "Organ-specific inference mode. Cardiac: M5_TTA, M1, locator. Prostate: B0..B8 (default B8)."
+          },
+          "enable_tta": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Enable Tta",
+            "description": "Convenience flag for cardiac (true -> M5_TTA, false -> M1) when mode is omitted."
+          },
+          "manual_box_xyxy": {
+            "anyOf": [
+              {
+                "items": {
+                  "type": "number"
+                },
+                "type": "array",
+                "maxItems": 4,
+                "minItems": 4
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Manual Box Xyxy",
+            "description": "Optional manual box prompt [x1, y1, x2, y2] in canonical slice pixel coordinates."
+          },
+          "seed": {
+            "type": "integer",
+            "maximum": 2147483647.0,
+            "minimum": 0.0,
+            "title": "Seed",
+            "description": "Deterministic RNG seed for episodic TTA perturbations.",
+            "default": 42
+          },
+          "include_overlays": {
+            "type": "boolean",
+            "title": "Include Overlays",
+            "description": "Include base64 PNG overlay(s) inline in the JSON response.",
+            "default": true
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "organ",
+          "image_id"
+        ],
+        "title": "SegmentRequest"
+      },
+      "SegmentResponse": {
+        "properties": {
+          "request_id": {
+            "type": "string",
+            "title": "Request Id"
+          },
+          "result_id": {
+            "type": "string",
+            "title": "Result Id"
+          },
+          "image_id": {
+            "type": "string",
+            "title": "Image Id"
+          },
+          "session_id": {
+            "type": "string",
+            "title": "Session Id"
+          },
+          "organ": {
+            "type": "string",
+            "title": "Organ"
+          },
+          "model_id": {
+            "type": "string",
+            "title": "Model Id"
+          },
+          "checkpoint_identifiers": {
+            "additionalProperties": {
+              "type": "string"
+            },
+            "type": "object",
+            "title": "Checkpoint Identifiers"
+          },
+          "inference_mode": {
+            "type": "string",
+            "title": "Inference Mode"
+          },
+          "slice_index": {
+            "type": "integer",
+            "title": "Slice Index"
+          },
+          "frame_index": {
+            "type": "integer",
+            "title": "Frame Index"
+          },
+          "image_hw": {
+            "items": {
+              "type": "integer"
+            },
+            "type": "array",
+            "title": "Image Hw"
+          },
+          "orig_shape": {
+            "items": {
+              "type": "integer"
+            },
+            "type": "array",
+            "title": "Orig Shape"
+          },
+          "orig_axcodes": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Orig Axcodes"
+          },
+          "zooms_mm": {
+            "items": {
+              "type": "number"
+            },
+            "type": "array",
+            "title": "Zooms Mm"
+          },
+          "structures_requested": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Structures Requested"
+          },
+          "label_map": {
+            "additionalProperties": {
+              "type": "string"
+            },
+            "type": "object",
+            "title": "Label Map"
+          },
+          "prompt_source": {
+            "type": "string",
+            "title": "Prompt Source"
+          },
+          "bounding_boxes_xyxy": {
+            "additionalProperties": {
+              "anyOf": [
+                {
+                  "items": {
+                    "type": "integer"
+                  },
+                  "type": "array"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "type": "object",
+            "title": "Bounding Boxes Xyxy"
+          },
+          "foreground_pixels_baseline": {
+            "additionalProperties": {
+              "type": "integer"
+            },
+            "type": "object",
+            "title": "Foreground Pixels Baseline"
+          },
+          "foreground_pixels_final": {
+            "additionalProperties": {
+              "type": "integer"
+            },
+            "type": "object",
+            "title": "Foreground Pixels Final"
+          },
+          "adaptation_performed": {
+            "type": "boolean",
+            "title": "Adaptation Performed"
+          },
+          "safety_decision": {
+            "type": "string",
+            "title": "Safety Decision"
+          },
+          "safety_reasons": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Safety Reasons"
+          },
+          "rollback_verified": {
+            "type": "boolean",
+            "title": "Rollback Verified"
+          },
+          "per_structure_diagnostics": {
+            "additionalProperties": true,
+            "type": "object",
+            "title": "Per Structure Diagnostics"
+          },
+          "overlays_png_base64": {
+            "additionalProperties": {
+              "type": "string"
+            },
+            "type": "object",
+            "title": "Overlays Png Base64"
+          },
+          "artifact_urls": {
+            "additionalProperties": {
+              "type": "string"
+            },
+            "type": "object",
+            "title": "Artifact Urls"
+          },
+          "latency_ms": {
+            "type": "number",
+            "title": "Latency Ms"
+          },
+          "queue_wait_ms": {
+            "type": "number",
+            "title": "Queue Wait Ms"
+          },
+          "model_switched": {
+            "type": "boolean",
+            "title": "Model Switched"
+          },
+          "switch_ms": {
+            "type": "number",
+            "title": "Switch Ms"
+          },
+          "vram": {
+            "additionalProperties": true,
+            "type": "object",
+            "title": "Vram"
+          },
+          "warnings": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Warnings"
+          },
+          "disclaimer": {
+            "type": "string",
+            "title": "Disclaimer",
+            "default": "Research prototype only \u2014 not for clinical use. No Dice/HD95 is computed without independent ground truth."
+          }
+        },
+        "type": "object",
+        "required": [
+          "request_id",
+          "result_id",
+          "image_id",
+          "session_id",
+          "organ",
+          "model_id",
+          "checkpoint_identifiers",
+          "inference_mode",
+          "slice_index",
+          "frame_index",
+          "image_hw",
+          "orig_shape",
+          "orig_axcodes",
+          "zooms_mm",
+          "structures_requested",
+          "label_map",
+          "prompt_source",
+          "bounding_boxes_xyxy",
+          "foreground_pixels_baseline",
+          "foreground_pixels_final",
+          "adaptation_performed",
+          "safety_decision",
+          "safety_reasons",
+          "rollback_verified",
+          "per_structure_diagnostics",
+          "artifact_urls",
+          "latency_ms",
+          "queue_wait_ms",
+          "model_switched",
+          "switch_ms",
+          "vram"
+        ],
+        "title": "SegmentResponse"
+      },
+      "UnloadModelsRequest": {
+        "properties": {
+          "unload_foundation": {
+            "type": "boolean",
+            "title": "Unload Foundation",
+            "description": "If true, also unloads the shared frozen MedSAM ViT-B backbone from GPU VRAM.",
+            "default": false
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "title": "UnloadModelsRequest"
+      },
+      "ValidationError": {
+        "properties": {
+          "loc": {
+            "items": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "integer"
+                }
+              ]
+            },
+            "type": "array",
+            "title": "Location"
+          },
+          "msg": {
+            "type": "string",
+            "title": "Message"
+          },
+          "type": {
+            "type": "string",
+            "title": "Error Type"
+          },
+          "input": {
+            "title": "Input"
+          },
+          "ctx": {
+            "type": "object",
+            "title": "Context"
+          }
+        },
+        "type": "object",
+        "required": [
+          "loc",
+          "msg",
+          "type"
+        ],
+        "title": "ValidationError"
+      }
+    }
+  }
+}

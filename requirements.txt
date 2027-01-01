@@ -1,0 +1,26 @@
+# SAFE-MedSAM Integrated Backend — Core Python Dependencies
+# Tested on Python 3.11 + Ubuntu WSL2 + RTX 3050 6 GB Laptop GPU.
+# Do NOT reinstall or overwrite a working CUDA/PyTorch environment!
+
+# Deep learning (install CUDA-matched build per https://pytorch.org/get-started/locally/)
+torch>=2.1.0
+torchvision>=0.16.0
+
+# FastAPI backend server
+fastapi>=0.110.0
+uvicorn[standard]>=0.27.0
+python-multipart>=0.0.9
+pydantic>=2.6.0
+
+# Medical imaging & scientific stack
+nibabel>=5.2.0
+numpy>=1.26.0
+scipy>=1.11.0
+scikit-image>=0.22.0
+opencv-python-headless>=4.9.0
+Pillow>=10.2.0
+
+# Testing & HTTP client utilities
+pytest>=8.0.0
+httpx>=0.27.0
+requests>=2.31.0

@@ -1,0 +1,1331 @@
+{
+  "schema_version": "safe_medsam_integrated_v1",
+  "foundation": {
+    "name": "MedSAM ViT-B (frozen, read-only)",
+    "filename": "medsam_vit_b.pth",
+    "bytes": 375049145,
+    "sha256": "34b34b78c1d18cb8c6bf84cf9c00e135d6d6c965699f3c0e31ef1bc9dcb5be74",
+    "license": "Apache-2.0",
+    "official_url": "https://zenodo.org/records/10689643/files/medsam_vit_b.pth?download=1"
+  },
+  "defaults": {
+    "cardiac": "cardiac.mnms.v1.fold_D.seed42",
+    "prostate": "prostate.v2.BIDMC"
+  },
+  "models": [
+    {
+      "model_id": "cardiac.mnms.v1.fold_A.seed123",
+      "organ": "cardiac",
+      "anatomical_structures": [
+        "LV",
+        "MYO",
+        "RV"
+      ],
+      "architecture": "Frozen MedSAM ViT-B + ResidualBottleneckAdapter(256->64->256, 70,208 params x3) + CoarseCardiacUNet(out=3, 482,483 params)",
+      "source_repository": "SharathSachin29/cardiac-mri",
+      "source_version": "9320f92 (v1.0.0)",
+      "is_default": false,
+      "status": "trained_verified",
+      "protocol": "M&Ms 4-vendor Leave-One-Vendor-Out (held-out vendor A, seed123)",
+      "relative_dir": "fold_A_seed123",
+      "supported_input_formats": [
+        ".nii",
+        ".nii.gz (3D/4D short-axis cine)"
+      ],
+      "supported_modes": [
+        "M5_TTA",
+        "M1",
+        "locator"
+      ],
+      "default_mode": "M5_TTA",
+      "preprocessing": {
+        "orientation": "canonical_RAS_short_axis",
+        "locator_resize": "cv2_linear_128",
+        "medsam_resize": "gpu_bicubic_1024_fp16_autocast",
+        "norm": "nonzero_p0.5_p99.5"
+      },
+      "adaptation": {
+        "method": "M5_roi_combined",
+        "steps": 1,
+        "lr": 0.0001,
+        "optimizer": "Adam",
+        "roi_aware": true,
+        "episodic_rollback": true,
+        "opt_rng_salt": 1009,
+        "risk_rng_salt": 7919
+      },
+      "safety": {
+        "online_m8_gate": false,
+        "catastrophic_guards": true,
+        "reported_signals": [
+          "prompt_stability",
+          "area_change",
+          "mask_disagreement",
+          "post_entropy",
+          "param_drift"
+        ]
+      },
+      "checkpoints": {
+        "locator": {
+          "filename": "locator_best.pth",
+          "bytes": 1966883,
+          "sha256": "f1c14a66d9449c02ff96c18516ed9948c36946115960d89cd35d3081dd65b301"
+        },
+        "adapter_LV": {
+          "filename": "adapter_LV_best.pth",
+          "bytes": 285132,
+          "sha256": "72a109d9c32526d632d8e44f51bdd164d8d3a3e62d5cfd4f2af3830434917d27"
+        },
+        "adapter_MYO": {
+          "filename": "adapter_MYO_best.pth",
+          "bytes": 285147,
+          "sha256": "907f3c76e2288a44cd0ccc66fcf9e8780e95132ab7e14fc438ab8d695b9aa473"
+        },
+        "adapter_RV": {
+          "filename": "adapter_RV_best.pth",
+          "bytes": 285132,
+          "sha256": "ddccf17cfcedfccf42f5dbf27d66f4280e7afe0b3405e2f682dd64bc63d78fa4"
+        }
+      },
+      "known_limitations": "Research prototype only. M8 logistic gate omitted online due to cross-vendor skip behavior (30/36 cells). M&Ms appears in MedSAM pretraining inventory."
+    },
+    {
+      "model_id": "cardiac.mnms.v1.fold_A.seed2026",
+      "organ": "cardiac",
+      "anatomical_structures": [
+        "LV",
+        "MYO",
+        "RV"
+      ],
+      "architecture": "Frozen MedSAM ViT-B + ResidualBottleneckAdapter(256->64->256, 70,208 params x3) + CoarseCardiacUNet(out=3, 482,483 params)",
+      "source_repository": "SharathSachin29/cardiac-mri",
+      "source_version": "9320f92 (v1.0.0)",
+      "is_default": false,
+      "status": "trained_verified",
+      "protocol": "M&Ms 4-vendor Leave-One-Vendor-Out (held-out vendor A, seed2026)",
+      "relative_dir": "fold_A_seed2026",
+      "supported_input_formats": [
+        ".nii",
+        ".nii.gz (3D/4D short-axis cine)"
+      ],
+      "supported_modes": [
+        "M5_TTA",
+        "M1",
+        "locator"
+      ],
+      "default_mode": "M5_TTA",
+      "preprocessing": {
+        "orientation": "canonical_RAS_short_axis",
+        "locator_resize": "cv2_linear_128",
+        "medsam_resize": "gpu_bicubic_1024_fp16_autocast",
+        "norm": "nonzero_p0.5_p99.5"
+      },
+      "adaptation": {
+        "method": "M5_roi_combined",
+        "steps": 1,
+        "lr": 0.0001,
+        "optimizer": "Adam",
+        "roi_aware": true,
+        "episodic_rollback": true,
+        "opt_rng_salt": 1009,
+        "risk_rng_salt": 7919
+      },
+      "safety": {
+        "online_m8_gate": false,
+        "catastrophic_guards": true,
+        "reported_signals": [
+          "prompt_stability",
+          "area_change",
+          "mask_disagreement",
+          "post_entropy",
+          "param_drift"
+        ]
+      },
+      "checkpoints": {
+        "locator": {
+          "filename": "locator_best.pth",
+          "bytes": 1966883,
+          "sha256": "3e0b1b065cd2e99a84fce25e30a855aa4595f98fb48860f7984bf8ce57b955c1"
+        },
+        "adapter_LV": {
+          "filename": "adapter_LV_best.pth",
+          "bytes": 285132,
+          "sha256": "69fe00dc926a439db7d2dd0afb3f6de71c2af916ca1589c4d0b28d19c6e0ea41"
+        },
+        "adapter_MYO": {
+          "filename": "adapter_MYO_best.pth",
+          "bytes": 285147,
+          "sha256": "e0e02b25affd841c8c5c44fffa7560d9e00552e57523df8d0734b936fd7edc12"
+        },
+        "adapter_RV": {
+          "filename": "adapter_RV_best.pth",
+          "bytes": 285132,
+          "sha256": "7d5b2e600b922e1cd56743593a504ba6ebe0c2d0e8f3fa4d54414c069b3c0967"
+        }
+      },
+      "known_limitations": "Research prototype only. M8 logistic gate omitted online due to cross-vendor skip behavior (30/36 cells). M&Ms appears in MedSAM pretraining inventory."
+    },
+    {
+      "model_id": "cardiac.mnms.v1.fold_A.seed42",
+      "organ": "cardiac",
+      "anatomical_structures": [
+        "LV",
+        "MYO",
+        "RV"
+      ],
+      "architecture": "Frozen MedSAM ViT-B + ResidualBottleneckAdapter(256->64->256, 70,208 params x3) + CoarseCardiacUNet(out=3, 482,483 params)",
+      "source_repository": "SharathSachin29/cardiac-mri",
+      "source_version": "9320f92 (v1.0.0)",
+      "is_default": false,
+      "status": "trained_verified",
+      "protocol": "M&Ms 4-vendor Leave-One-Vendor-Out (held-out vendor A, seed42)",
+      "relative_dir": "fold_A_seed42",
+      "supported_input_formats": [
+        ".nii",
+        ".nii.gz (3D/4D short-axis cine)"
+      ],
+      "supported_modes": [
+        "M5_TTA",
+        "M1",
+        "locator"
+      ],
+      "default_mode": "M5_TTA",
+      "preprocessing": {
+        "orientation": "canonical_RAS_short_axis",
+        "locator_resize": "cv2_linear_128",
+        "medsam_resize": "gpu_bicubic_1024_fp16_autocast",
+        "norm": "nonzero_p0.5_p99.5"
+      },
+      "adaptation": {
+        "method": "M5_roi_combined",
+        "steps": 1,
+        "lr": 0.0001,
+        "optimizer": "Adam",
+        "roi_aware": true,
+        "episodic_rollback": true,
+        "opt_rng_salt": 1009,
+        "risk_rng_salt": 7919
+      },
+      "safety": {
+        "online_m8_gate": false,
+        "catastrophic_guards": true,
+        "reported_signals": [
+          "prompt_stability",
+          "area_change",
+          "mask_disagreement",
+          "post_entropy",
+          "param_drift"
+        ]
+      },
+      "checkpoints": {
+        "locator": {
+          "filename": "locator_best.pth",
+          "bytes": 1966883,
+          "sha256": "882815d468deb27c186250692327ed75a24b9b293d766767356aa172e47f9265"
+        },
+        "adapter_LV": {
+          "filename": "adapter_LV_best.pth",
+          "bytes": 285132,
+          "sha256": "3bd9bbae2a0e131ecf473af0533bc413cc88351832f6645208d250d822a735a6"
+        },
+        "adapter_MYO": {
+          "filename": "adapter_MYO_best.pth",
+          "bytes": 285147,
+          "sha256": "cc74b70e6b2464b6d2be61b4e17fac58026a02c40eb7ac495bd52d6738fa7016"
+        },
+        "adapter_RV": {
+          "filename": "adapter_RV_best.pth",
+          "bytes": 285132,
+          "sha256": "328cf6216518ba4038ad9216eab433fd82bf3d040dc6122a523f8e2d927bb478"
+        }
+      },
+      "known_limitations": "Research prototype only. M8 logistic gate omitted online due to cross-vendor skip behavior (30/36 cells). M&Ms appears in MedSAM pretraining inventory."
+    },
+    {
+      "model_id": "cardiac.mnms.v1.fold_B.seed123",
+      "organ": "cardiac",
+      "anatomical_structures": [
+        "LV",
+        "MYO",
+        "RV"
+      ],
+      "architecture": "Frozen MedSAM ViT-B + ResidualBottleneckAdapter(256->64->256, 70,208 params x3) + CoarseCardiacUNet(out=3, 482,483 params)",
+      "source_repository": "SharathSachin29/cardiac-mri",
+      "source_version": "9320f92 (v1.0.0)",
+      "is_default": false,
+      "status": "trained_verified",
+      "protocol": "M&Ms 4-vendor Leave-One-Vendor-Out (held-out vendor B, seed123)",
+      "relative_dir": "fold_B_seed123",
+      "supported_input_formats": [
+        ".nii",
+        ".nii.gz (3D/4D short-axis cine)"
+      ],
+      "supported_modes": [
+        "M5_TTA",
+        "M1",
+        "locator"
+      ],
+      "default_mode": "M5_TTA",
+      "preprocessing": {
+        "orientation": "canonical_RAS_short_axis",
+        "locator_resize": "cv2_linear_128",
+        "medsam_resize": "gpu_bicubic_1024_fp16_autocast",
+        "norm": "nonzero_p0.5_p99.5"
+      },
+      "adaptation": {
+        "method": "M5_roi_combined",
+        "steps": 1,
+        "lr": 0.0001,
+        "optimizer": "Adam",
+        "roi_aware": true,
+        "episodic_rollback": true,
+        "opt_rng_salt": 1009,
+        "risk_rng_salt": 7919
+      },
+      "safety": {
+        "online_m8_gate": false,
+        "catastrophic_guards": true,
+        "reported_signals": [
+          "prompt_stability",
+          "area_change",
+          "mask_disagreement",
+          "post_entropy",
+          "param_drift"
+        ]
+      },
+      "checkpoints": {
+        "locator": {
+          "filename": "locator_best.pth",
+          "bytes": 1966883,
+          "sha256": "f488fd8808e1243672948fad8d7fc66bef8681a3e1e6bd3f852ce21403b331c0"
+        },
+        "adapter_LV": {
+          "filename": "adapter_LV_best.pth",
+          "bytes": 285132,
+          "sha256": "e3d96a8ca4082994a3a55ffb5b843302d709d223969ef57042c18c849172c23d"
+        },
+        "adapter_MYO": {
+          "filename": "adapter_MYO_best.pth",
+          "bytes": 285147,
+          "sha256": "1c7a60ff29885888e227f683ce0bb7d80d541c377d842010278216cb8b876856"
+        },
+        "adapter_RV": {
+          "filename": "adapter_RV_best.pth",
+          "bytes": 285132,
+          "sha256": "9494574936fb65585c6e1e0f1e7fa27514e0269adcc2b09ac072d2afd9264a61"
+        }
+      },
+      "known_limitations": "Research prototype only. M8 logistic gate omitted online due to cross-vendor skip behavior (30/36 cells). M&Ms appears in MedSAM pretraining inventory."
+    },
+    {
+      "model_id": "cardiac.mnms.v1.fold_B.seed2026",
+      "organ": "cardiac",
+      "anatomical_structures": [
+        "LV",
+        "MYO",
+        "RV"
+      ],
+      "architecture": "Frozen MedSAM ViT-B + ResidualBottleneckAdapter(256->64->256, 70,208 params x3) + CoarseCardiacUNet(out=3, 482,483 params)",
+      "source_repository": "SharathSachin29/cardiac-mri",
+      "source_version": "9320f92 (v1.0.0)",
+      "is_default": false,
+      "status": "trained_verified",
+      "protocol": "M&Ms 4-vendor Leave-One-Vendor-Out (held-out vendor B, seed2026)",
+      "relative_dir": "fold_B_seed2026",
+      "supported_input_formats": [
+        ".nii",
+        ".nii.gz (3D/4D short-axis cine)"
+      ],
+      "supported_modes": [
+        "M5_TTA",
+        "M1",
+        "locator"
+      ],
+      "default_mode": "M5_TTA",
+      "preprocessing": {
+        "orientation": "canonical_RAS_short_axis",
+        "locator_resize": "cv2_linear_128",
+        "medsam_resize": "gpu_bicubic_1024_fp16_autocast",
+        "norm": "nonzero_p0.5_p99.5"
+      },
+      "adaptation": {
+        "method": "M5_roi_combined",
+        "steps": 1,
+        "lr": 0.0001,
+        "optimizer": "Adam",
+        "roi_aware": true,
+        "episodic_rollback": true,
+        "opt_rng_salt": 1009,
+        "risk_rng_salt": 7919
+      },
+      "safety": {
+        "online_m8_gate": false,
+        "catastrophic_guards": true,
+        "reported_signals": [
+          "prompt_stability",
+          "area_change",
+          "mask_disagreement",
+          "post_entropy",
+          "param_drift"
+        ]
+      },
+      "checkpoints": {
+        "locator": {
+          "filename": "locator_best.pth",
+          "bytes": 1966883,
+          "sha256": "d9879e16d849f21471f8018d13dcd84d4463b0e397d30b86a9443de2ea5e6976"
+        },
+        "adapter_LV": {
+          "filename": "adapter_LV_best.pth",
+          "bytes": 285132,
+          "sha256": "4a63b5ca33974f2238d73dae59e7b594cd8480ea61230786f1de2c33f2489835"
+        },
+        "adapter_MYO": {
+          "filename": "adapter_MYO_best.pth",
+          "bytes": 285147,
+          "sha256": "e6834823236c4a6d4b3a58d460df48091c5f49418db8c1d9bd2df477a4493c0c"
+        },
+        "adapter_RV": {
+          "filename": "adapter_RV_best.pth",
+          "bytes": 285132,
+          "sha256": "9cb6db691940552ae08b6cdeffe8ca73b90fbba9a566eb03d7c74ff71ac71878"
+        }
+      },
+      "known_limitations": "Research prototype only. M8 logistic gate omitted online due to cross-vendor skip behavior (30/36 cells). M&Ms appears in MedSAM pretraining inventory."
+    },
+    {
+      "model_id": "cardiac.mnms.v1.fold_B.seed42",
+      "organ": "cardiac",
+      "anatomical_structures": [
+        "LV",
+        "MYO",
+        "RV"
+      ],
+      "architecture": "Frozen MedSAM ViT-B + ResidualBottleneckAdapter(256->64->256, 70,208 params x3) + CoarseCardiacUNet(out=3, 482,483 params)",
+      "source_repository": "SharathSachin29/cardiac-mri",
+      "source_version": "9320f92 (v1.0.0)",
+      "is_default": false,
+      "status": "trained_verified",
+      "protocol": "M&Ms 4-vendor Leave-One-Vendor-Out (held-out vendor B, seed42)",
+      "relative_dir": "fold_B_seed42",
+      "supported_input_formats": [
+        ".nii",
+        ".nii.gz (3D/4D short-axis cine)"
+      ],
+      "supported_modes": [
+        "M5_TTA",
+        "M1",
+        "locator"
+      ],
+      "default_mode": "M5_TTA",
+      "preprocessing": {
+        "orientation": "canonical_RAS_short_axis",
+        "locator_resize": "cv2_linear_128",
+        "medsam_resize": "gpu_bicubic_1024_fp16_autocast",
+        "norm": "nonzero_p0.5_p99.5"
+      },
+      "adaptation": {
+        "method": "M5_roi_combined",
+        "steps": 1,
+        "lr": 0.0001,
+        "optimizer": "Adam",
+        "roi_aware": true,
+        "episodic_rollback": true,
+        "opt_rng_salt": 1009,
+        "risk_rng_salt": 7919
+      },
+      "safety": {
+        "online_m8_gate": false,
+        "catastrophic_guards": true,
+        "reported_signals": [
+          "prompt_stability",
+          "area_change",
+          "mask_disagreement",
+          "post_entropy",
+          "param_drift"
+        ]
+      },
+      "checkpoints": {
+        "locator": {
+          "filename": "locator_best.pth",
+          "bytes": 1966883,
+          "sha256": "bf96b4f0798578e03e783c1afaca4cd6825dde6d973b11aded92fcf14abbe51d"
+        },
+        "adapter_LV": {
+          "filename": "adapter_LV_best.pth",
+          "bytes": 285132,
+          "sha256": "1f38895535b97950aee40f80dc5271bf61aaa6652cad1c0c2bdfb8a9d4e1e0b3"
+        },
+        "adapter_MYO": {
+          "filename": "adapter_MYO_best.pth",
+          "bytes": 285147,
+          "sha256": "f6ed13f06841b60666af495dc0d20eb16c5e28dc8bba622b3cd20ea5c3a8e670"
+        },
+        "adapter_RV": {
+          "filename": "adapter_RV_best.pth",
+          "bytes": 285132,
+          "sha256": "d52cb359d87448f44c91830e48a0501452aa72153a59c2c6337c31009387e404"
+        }
+      },
+      "known_limitations": "Research prototype only. M8 logistic gate omitted online due to cross-vendor skip behavior (30/36 cells). M&Ms appears in MedSAM pretraining inventory."
+    },
+    {
+      "model_id": "cardiac.mnms.v1.fold_C.seed123",
+      "organ": "cardiac",
+      "anatomical_structures": [
+        "LV",
+        "MYO",
+        "RV"
+      ],
+      "architecture": "Frozen MedSAM ViT-B + ResidualBottleneckAdapter(256->64->256, 70,208 params x3) + CoarseCardiacUNet(out=3, 482,483 params)",
+      "source_repository": "SharathSachin29/cardiac-mri",
+      "source_version": "9320f92 (v1.0.0)",
+      "is_default": false,
+      "status": "trained_verified",
+      "protocol": "M&Ms 4-vendor Leave-One-Vendor-Out (held-out vendor C, seed123)",
+      "relative_dir": "fold_C_seed123",
+      "supported_input_formats": [
+        ".nii",
+        ".nii.gz (3D/4D short-axis cine)"
+      ],
+      "supported_modes": [
+        "M5_TTA",
+        "M1",
+        "locator"
+      ],
+      "default_mode": "M5_TTA",
+      "preprocessing": {
+        "orientation": "canonical_RAS_short_axis",
+        "locator_resize": "cv2_linear_128",
+        "medsam_resize": "gpu_bicubic_1024_fp16_autocast",
+        "norm": "nonzero_p0.5_p99.5"
+      },
+      "adaptation": {
+        "method": "M5_roi_combined",
+        "steps": 1,
+        "lr": 0.0001,
+        "optimizer": "Adam",
+        "roi_aware": true,
+        "episodic_rollback": true,
+        "opt_rng_salt": 1009,
+        "risk_rng_salt": 7919
+      },
+      "safety": {
+        "online_m8_gate": false,
+        "catastrophic_guards": true,
+        "reported_signals": [
+          "prompt_stability",
+          "area_change",
+          "mask_disagreement",
+          "post_entropy",
+          "param_drift"
+        ]
+      },
+      "checkpoints": {
+        "locator": {
+          "filename": "locator_best.pth",
+          "bytes": 1966883,
+          "sha256": "c0102dd6e35bc9362c5093700eed808ec29bea7423de9f08c209f399d1a24338"
+        },
+        "adapter_LV": {
+          "filename": "adapter_LV_best.pth",
+          "bytes": 285132,
+          "sha256": "a10bbf3810a49e5c60c7c45f29247ae10e50fe3d15c43f8bfd23b5c22d46822d"
+        },
+        "adapter_MYO": {
+          "filename": "adapter_MYO_best.pth",
+          "bytes": 285147,
+          "sha256": "9d98638015deb11a53506615965be695742d38a7a4c65a01bad7462cab328116"
+        },
+        "adapter_RV": {
+          "filename": "adapter_RV_best.pth",
+          "bytes": 285132,
+          "sha256": "8e8e5af57b4d03323f8196ac5a32d63812e652185dfc8b0391fc0c3fb27129fd"
+        }
+      },
+      "known_limitations": "Research prototype only. M8 logistic gate omitted online due to cross-vendor skip behavior (30/36 cells). M&Ms appears in MedSAM pretraining inventory."
+    },
+    {
+      "model_id": "cardiac.mnms.v1.fold_C.seed2026",
+      "organ": "cardiac",
+      "anatomical_structures": [
+        "LV",
+        "MYO",
+        "RV"
+      ],
+      "architecture": "Frozen MedSAM ViT-B + ResidualBottleneckAdapter(256->64->256, 70,208 params x3) + CoarseCardiacUNet(out=3, 482,483 params)",
+      "source_repository": "SharathSachin29/cardiac-mri",
+      "source_version": "9320f92 (v1.0.0)",
+      "is_default": false,
+      "status": "trained_verified",
+      "protocol": "M&Ms 4-vendor Leave-One-Vendor-Out (held-out vendor C, seed2026)",
+      "relative_dir": "fold_C_seed2026",
+      "supported_input_formats": [
+        ".nii",
+        ".nii.gz (3D/4D short-axis cine)"
+      ],
+      "supported_modes": [
+        "M5_TTA",
+        "M1",
+        "locator"
+      ],
+      "default_mode": "M5_TTA",
+      "preprocessing": {
+        "orientation": "canonical_RAS_short_axis",
+        "locator_resize": "cv2_linear_128",
+        "medsam_resize": "gpu_bicubic_1024_fp16_autocast",
+        "norm": "nonzero_p0.5_p99.5"
+      },
+      "adaptation": {
+        "method": "M5_roi_combined",
+        "steps": 1,
+        "lr": 0.0001,
+        "optimizer": "Adam",
+        "roi_aware": true,
+        "episodic_rollback": true,
+        "opt_rng_salt": 1009,
+        "risk_rng_salt": 7919
+      },
+      "safety": {
+        "online_m8_gate": false,
+        "catastrophic_guards": true,
+        "reported_signals": [
+          "prompt_stability",
+          "area_change",
+          "mask_disagreement",
+          "post_entropy",
+          "param_drift"
+        ]
+      },
+      "checkpoints": {
+        "locator": {
+          "filename": "locator_best.pth",
+          "bytes": 1966883,
+          "sha256": "0a4d86d2bd133eb6a4dc541ae7d3187b4190245284af33155834772dab38378e"
+        },
+        "adapter_LV": {
+          "filename": "adapter_LV_best.pth",
+          "bytes": 285132,
+          "sha256": "39914549561fd260251d205797fd824c03f147ca91da37aeb85718c9ebd3fbad"
+        },
+        "adapter_MYO": {
+          "filename": "adapter_MYO_best.pth",
+          "bytes": 285147,
+          "sha256": "2bb95163c73fb745425acbeea69ec0a22ad1bd49ac2e9fd2d1178d8caabea53b"
+        },
+        "adapter_RV": {
+          "filename": "adapter_RV_best.pth",
+          "bytes": 285132,
+          "sha256": "c0e86f60dae86c6ebf3e0488331c1be78f7b0f9540da98d806cb264869c6f0f9"
+        }
+      },
+      "known_limitations": "Research prototype only. M8 logistic gate omitted online due to cross-vendor skip behavior (30/36 cells). M&Ms appears in MedSAM pretraining inventory."
+    },
+    {
+      "model_id": "cardiac.mnms.v1.fold_C.seed42",
+      "organ": "cardiac",
+      "anatomical_structures": [
+        "LV",
+        "MYO",
+        "RV"
+      ],
+      "architecture": "Frozen MedSAM ViT-B + ResidualBottleneckAdapter(256->64->256, 70,208 params x3) + CoarseCardiacUNet(out=3, 482,483 params)",
+      "source_repository": "SharathSachin29/cardiac-mri",
+      "source_version": "9320f92 (v1.0.0)",
+      "is_default": false,
+      "status": "trained_verified",
+      "protocol": "M&Ms 4-vendor Leave-One-Vendor-Out (held-out vendor C, seed42)",
+      "relative_dir": "fold_C_seed42",
+      "supported_input_formats": [
+        ".nii",
+        ".nii.gz (3D/4D short-axis cine)"
+      ],
+      "supported_modes": [
+        "M5_TTA",
+        "M1",
+        "locator"
+      ],
+      "default_mode": "M5_TTA",
+      "preprocessing": {
+        "orientation": "canonical_RAS_short_axis",
+        "locator_resize": "cv2_linear_128",
+        "medsam_resize": "gpu_bicubic_1024_fp16_autocast",
+        "norm": "nonzero_p0.5_p99.5"
+      },
+      "adaptation": {
+        "method": "M5_roi_combined",
+        "steps": 1,
+        "lr": 0.0001,
+        "optimizer": "Adam",
+        "roi_aware": true,
+        "episodic_rollback": true,
+        "opt_rng_salt": 1009,
+        "risk_rng_salt": 7919
+      },
+      "safety": {
+        "online_m8_gate": false,
+        "catastrophic_guards": true,
+        "reported_signals": [
+          "prompt_stability",
+          "area_change",
+          "mask_disagreement",
+          "post_entropy",
+          "param_drift"
+        ]
+      },
+      "checkpoints": {
+        "locator": {
+          "filename": "locator_best.pth",
+          "bytes": 1966883,
+          "sha256": "a224f9324da712229ff5eca515446160cd743bda47b924844d329d66995e45c3"
+        },
+        "adapter_LV": {
+          "filename": "adapter_LV_best.pth",
+          "bytes": 285132,
+          "sha256": "99dea76780d370311b3b6b1c2a5f90d32dd2e47f397e19ef240188e0baf9ae1b"
+        },
+        "adapter_MYO": {
+          "filename": "adapter_MYO_best.pth",
+          "bytes": 285147,
+          "sha256": "7e613fed4b74429d44a987cd03fc2e03ac37174c724b4b9a3d2f55d5fb693ff8"
+        },
+        "adapter_RV": {
+          "filename": "adapter_RV_best.pth",
+          "bytes": 285132,
+          "sha256": "c18f77f057b1e3b2f1085c10cf1da8df6b561eb049cdcedbffcd32a11f4c1076"
+        }
+      },
+      "known_limitations": "Research prototype only. M8 logistic gate omitted online due to cross-vendor skip behavior (30/36 cells). M&Ms appears in MedSAM pretraining inventory."
+    },
+    {
+      "model_id": "cardiac.mnms.v1.fold_D.seed123",
+      "organ": "cardiac",
+      "anatomical_structures": [
+        "LV",
+        "MYO",
+        "RV"
+      ],
+      "architecture": "Frozen MedSAM ViT-B + ResidualBottleneckAdapter(256->64->256, 70,208 params x3) + CoarseCardiacUNet(out=3, 482,483 params)",
+      "source_repository": "SharathSachin29/cardiac-mri",
+      "source_version": "9320f92 (v1.0.0)",
+      "is_default": false,
+      "status": "trained_verified",
+      "protocol": "M&Ms 4-vendor Leave-One-Vendor-Out (held-out vendor D, seed123)",
+      "relative_dir": "fold_D_seed123",
+      "supported_input_formats": [
+        ".nii",
+        ".nii.gz (3D/4D short-axis cine)"
+      ],
+      "supported_modes": [
+        "M5_TTA",
+        "M1",
+        "locator"
+      ],
+      "default_mode": "M5_TTA",
+      "preprocessing": {
+        "orientation": "canonical_RAS_short_axis",
+        "locator_resize": "cv2_linear_128",
+        "medsam_resize": "gpu_bicubic_1024_fp16_autocast",
+        "norm": "nonzero_p0.5_p99.5"
+      },
+      "adaptation": {
+        "method": "M5_roi_combined",
+        "steps": 1,
+        "lr": 0.0001,
+        "optimizer": "Adam",
+        "roi_aware": true,
+        "episodic_rollback": true,
+        "opt_rng_salt": 1009,
+        "risk_rng_salt": 7919
+      },
+      "safety": {
+        "online_m8_gate": false,
+        "catastrophic_guards": true,
+        "reported_signals": [
+          "prompt_stability",
+          "area_change",
+          "mask_disagreement",
+          "post_entropy",
+          "param_drift"
+        ]
+      },
+      "checkpoints": {
+        "locator": {
+          "filename": "locator_best.pth",
+          "bytes": 1966883,
+          "sha256": "bdf79d21ef66259fdf89b8654e46bd48c50b646d88834c13212c97cc0cbd19c1"
+        },
+        "adapter_LV": {
+          "filename": "adapter_LV_best.pth",
+          "bytes": 285132,
+          "sha256": "caa81fceb22507ea6cd80c52ed223ae87610f7f5845849203b1f4726ca0afca2"
+        },
+        "adapter_MYO": {
+          "filename": "adapter_MYO_best.pth",
+          "bytes": 285147,
+          "sha256": "7935d3222f0bce3ae69f3e58680a9a4492eb545545e165fe8aa4aae59a9516d9"
+        },
+        "adapter_RV": {
+          "filename": "adapter_RV_best.pth",
+          "bytes": 285132,
+          "sha256": "b2e30ef1d203154939aa78ba26c4f4d2059968d3a83b55b0603f1e53e2d4842d"
+        }
+      },
+      "known_limitations": "Research prototype only. M8 logistic gate omitted online due to cross-vendor skip behavior (30/36 cells). M&Ms appears in MedSAM pretraining inventory."
+    },
+    {
+      "model_id": "cardiac.mnms.v1.fold_D.seed2026",
+      "organ": "cardiac",
+      "anatomical_structures": [
+        "LV",
+        "MYO",
+        "RV"
+      ],
+      "architecture": "Frozen MedSAM ViT-B + ResidualBottleneckAdapter(256->64->256, 70,208 params x3) + CoarseCardiacUNet(out=3, 482,483 params)",
+      "source_repository": "SharathSachin29/cardiac-mri",
+      "source_version": "9320f92 (v1.0.0)",
+      "is_default": false,
+      "status": "trained_verified",
+      "protocol": "M&Ms 4-vendor Leave-One-Vendor-Out (held-out vendor D, seed2026)",
+      "relative_dir": "fold_D_seed2026",
+      "supported_input_formats": [
+        ".nii",
+        ".nii.gz (3D/4D short-axis cine)"
+      ],
+      "supported_modes": [
+        "M5_TTA",
+        "M1",
+        "locator"
+      ],
+      "default_mode": "M5_TTA",
+      "preprocessing": {
+        "orientation": "canonical_RAS_short_axis",
+        "locator_resize": "cv2_linear_128",
+        "medsam_resize": "gpu_bicubic_1024_fp16_autocast",
+        "norm": "nonzero_p0.5_p99.5"
+      },
+      "adaptation": {
+        "method": "M5_roi_combined",
+        "steps": 1,
+        "lr": 0.0001,
+        "optimizer": "Adam",
+        "roi_aware": true,
+        "episodic_rollback": true,
+        "opt_rng_salt": 1009,
+        "risk_rng_salt": 7919
+      },
+      "safety": {
+        "online_m8_gate": false,
+        "catastrophic_guards": true,
+        "reported_signals": [
+          "prompt_stability",
+          "area_change",
+          "mask_disagreement",
+          "post_entropy",
+          "param_drift"
+        ]
+      },
+      "checkpoints": {
+        "locator": {
+          "filename": "locator_best.pth",
+          "bytes": 1966883,
+          "sha256": "1b2a7640d2ef89687440d712f8b96fdb362ee138ca68745bd245a4df2e059ed6"
+        },
+        "adapter_LV": {
+          "filename": "adapter_LV_best.pth",
+          "bytes": 285132,
+          "sha256": "3b75c0c14c5a76f041224d4e98cb283f5cce96c0e514575f9ea559bcb0c52dae"
+        },
+        "adapter_MYO": {
+          "filename": "adapter_MYO_best.pth",
+          "bytes": 285147,
+          "sha256": "38e7c399add67214a424e42b57cae7b07b3d9f36fa88560d0d4eed50db3dbe14"
+        },
+        "adapter_RV": {
+          "filename": "adapter_RV_best.pth",
+          "bytes": 285132,
+          "sha256": "9d35b67558cebd8980f0a3bd48a6d05513cd45fd1a460c419fe9848ecb5a1879"
+        }
+      },
+      "known_limitations": "Research prototype only. M8 logistic gate omitted online due to cross-vendor skip behavior (30/36 cells). M&Ms appears in MedSAM pretraining inventory."
+    },
+    {
+      "model_id": "cardiac.mnms.v1.fold_D.seed42",
+      "organ": "cardiac",
+      "anatomical_structures": [
+        "LV",
+        "MYO",
+        "RV"
+      ],
+      "architecture": "Frozen MedSAM ViT-B + ResidualBottleneckAdapter(256->64->256, 70,208 params x3) + CoarseCardiacUNet(out=3, 482,483 params)",
+      "source_repository": "SharathSachin29/cardiac-mri",
+      "source_version": "9320f92 (v1.0.0)",
+      "is_default": true,
+      "status": "trained_verified",
+      "protocol": "M&Ms 4-vendor Leave-One-Vendor-Out (held-out vendor D, seed42)",
+      "relative_dir": "fold_D_seed42",
+      "supported_input_formats": [
+        ".nii",
+        ".nii.gz (3D/4D short-axis cine)"
+      ],
+      "supported_modes": [
+        "M5_TTA",
+        "M1",
+        "locator"
+      ],
+      "default_mode": "M5_TTA",
+      "preprocessing": {
+        "orientation": "canonical_RAS_short_axis",
+        "locator_resize": "cv2_linear_128",
+        "medsam_resize": "gpu_bicubic_1024_fp16_autocast",
+        "norm": "nonzero_p0.5_p99.5"
+      },
+      "adaptation": {
+        "method": "M5_roi_combined",
+        "steps": 1,
+        "lr": 0.0001,
+        "optimizer": "Adam",
+        "roi_aware": true,
+        "episodic_rollback": true,
+        "opt_rng_salt": 1009,
+        "risk_rng_salt": 7919
+      },
+      "safety": {
+        "online_m8_gate": false,
+        "catastrophic_guards": true,
+        "reported_signals": [
+          "prompt_stability",
+          "area_change",
+          "mask_disagreement",
+          "post_entropy",
+          "param_drift"
+        ]
+      },
+      "checkpoints": {
+        "locator": {
+          "filename": "locator_best.pth",
+          "bytes": 1966883,
+          "sha256": "bf4d15a96c2761625bf08602622990075c75277d66617a0e735ba0d182c77a94"
+        },
+        "adapter_LV": {
+          "filename": "adapter_LV_best.pth",
+          "bytes": 285132,
+          "sha256": "eba52dace36ba1c5064f3a75375a06f68587926097d639806351c486180abb71"
+        },
+        "adapter_MYO": {
+          "filename": "adapter_MYO_best.pth",
+          "bytes": 285147,
+          "sha256": "156d00aff193be1eb3360e9a02577baea16a220e306440f658280357ffe52b22"
+        },
+        "adapter_RV": {
+          "filename": "adapter_RV_best.pth",
+          "bytes": 285132,
+          "sha256": "6d6875a886a323fa858e5eddb93d9de6c207a60c8db54b14e2b89b4864c6cb7d"
+        }
+      },
+      "known_limitations": "Research prototype only. M8 logistic gate omitted online due to cross-vendor skip behavior (30/36 cells). M&Ms appears in MedSAM pretraining inventory."
+    },
+    {
+      "model_id": "prostate.v2.BIDMC",
+      "organ": "prostate",
+      "anatomical_structures": [
+        "whole_gland"
+      ],
+      "architecture": "Frozen MedSAM ViT-B + ResidualBottleneckAdapter(256->64->256, 70,208 params) + CoarseProstateUNet(out=1, 482,449 params)",
+      "source_repository": "SharathSachin29/prostate-mri",
+      "source_version": "57dd648 (v1_v2_frozen)",
+      "is_default": true,
+      "status": "trained_verified",
+      "protocol": "SAML 6-site Leave-One-Site-Out (outer fold, held-out BIDMC)",
+      "supported_input_formats": [
+        ".nii",
+        ".nii.gz (3D T2w axial)"
+      ],
+      "supported_modes": [
+        "B0",
+        "B1",
+        "B2",
+        "B3",
+        "B4",
+        "B5",
+        "B6",
+        "B7",
+        "B8"
+      ],
+      "default_mode": "B8",
+      "preprocessing": {
+        "orientation": "canonical_RAS",
+        "locator_resize": "skimage_linear_128",
+        "medsam_resize": "skimage_bicubic_1024_uint8_fp32",
+        "norm": "nonzero_p0.5_p99.5"
+      },
+      "adaptation": {
+        "method": "episodic_tta_B2_B8",
+        "steps": 3,
+        "lr": 0.0005,
+        "optimizer": "AdamW",
+        "roi_aware": false,
+        "episodic_rollback": true
+      },
+      "safety": {
+        "mode_B5": "legacy_rule",
+        "mode_B6": "source_calibrated_rule",
+        "mode_B7": "catastrophe_guard",
+        "mode_B8": "source_calibrated_single_feature_drift_risk"
+      },
+      "checkpoints": {
+        "adapter": {
+          "relative_path": "prostate_BIDMC/adapter_best.pth",
+          "bytes": 855561,
+          "sha256": "ce30ed8f3276e21899e23a39adc2af71b8ce58acb91492f227d9bbe2eb212643"
+        },
+        "locator": {
+          "relative_path": "box_locator_BIDMC.pth",
+          "bytes": 1966499,
+          "sha256": "7d984f20987cd18171315c53d2367f77664c4bc30c79deee8dd1be387ff76ba8"
+        },
+        "calibration": {
+          "filename": "calibration_v2_BIDMC.json",
+          "bytes": 5990,
+          "sha256": "eed75703b3834acee2a1e5568bf11b99ba9c404793c8136f31fc2c1fc6e29881"
+        }
+      },
+      "known_limitations": "Whole-gland binary segmentation only. Coarse 128x128 locator misses apex/base slices. B8 safety gate showed weak cross-site discrimination (mean outer-site AUROC 0.5153)."
+    },
+    {
+      "model_id": "prostate.v2.BMC",
+      "organ": "prostate",
+      "anatomical_structures": [
+        "whole_gland"
+      ],
+      "architecture": "Frozen MedSAM ViT-B + ResidualBottleneckAdapter(256->64->256, 70,208 params) + CoarseProstateUNet(out=1, 482,449 params)",
+      "source_repository": "SharathSachin29/prostate-mri",
+      "source_version": "57dd648 (v1_v2_frozen)",
+      "is_default": false,
+      "status": "trained_verified",
+      "protocol": "SAML 6-site Leave-One-Site-Out (outer fold, held-out BMC)",
+      "supported_input_formats": [
+        ".nii",
+        ".nii.gz (3D T2w axial)"
+      ],
+      "supported_modes": [
+        "B0",
+        "B1",
+        "B2",
+        "B3",
+        "B4",
+        "B5",
+        "B6",
+        "B7",
+        "B8"
+      ],
+      "default_mode": "B8",
+      "preprocessing": {
+        "orientation": "canonical_RAS",
+        "locator_resize": "skimage_linear_128",
+        "medsam_resize": "skimage_bicubic_1024_uint8_fp32",
+        "norm": "nonzero_p0.5_p99.5"
+      },
+      "adaptation": {
+        "method": "episodic_tta_B2_B8",
+        "steps": 3,
+        "lr": 0.0005,
+        "optimizer": "AdamW",
+        "roi_aware": false,
+        "episodic_rollback": true
+      },
+      "safety": {
+        "mode_B5": "legacy_rule",
+        "mode_B6": "source_calibrated_rule",
+        "mode_B7": "catastrophe_guard",
+        "mode_B8": "source_calibrated_single_feature_drift_risk"
+      },
+      "checkpoints": {
+        "adapter": {
+          "relative_path": "prostate_BMC/adapter_best.pth",
+          "bytes": 855305,
+          "sha256": "4d5d05436aa756d5888052fd17868781efc3fa1fedecb0e739266c6c63f1ac49"
+        },
+        "locator": {
+          "relative_path": "box_locator_BMC.pth",
+          "bytes": 1966303,
+          "sha256": "34ca9fc1e16c8d48cec48a03308ec9147e8e2cce091aa5cfd23656f38c595efb"
+        },
+        "calibration": {
+          "filename": "calibration_v2_BMC.json",
+          "bytes": 5852,
+          "sha256": "d311947abc832ed43517f61b127171a770acce5bb4b8745d21b3e1fd9c09f34b"
+        }
+      },
+      "known_limitations": "Whole-gland binary segmentation only. Coarse 128x128 locator misses apex/base slices. B8 safety gate showed weak cross-site discrimination (mean outer-site AUROC 0.5153)."
+    },
+    {
+      "model_id": "prostate.v2.HK",
+      "organ": "prostate",
+      "anatomical_structures": [
+        "whole_gland"
+      ],
+      "architecture": "Frozen MedSAM ViT-B + ResidualBottleneckAdapter(256->64->256, 70,208 params) + CoarseProstateUNet(out=1, 482,449 params)",
+      "source_repository": "SharathSachin29/prostate-mri",
+      "source_version": "57dd648 (v1_v2_frozen)",
+      "is_default": false,
+      "status": "trained_verified",
+      "protocol": "SAML 6-site Leave-One-Site-Out (exploratory dev site)",
+      "supported_input_formats": [
+        ".nii",
+        ".nii.gz (3D T2w axial)"
+      ],
+      "supported_modes": [
+        "B0",
+        "B1",
+        "B2",
+        "B3",
+        "B4",
+        "B5",
+        "B6",
+        "B7",
+        "B8"
+      ],
+      "default_mode": "B8",
+      "preprocessing": {
+        "orientation": "canonical_RAS",
+        "locator_resize": "skimage_linear_128",
+        "medsam_resize": "skimage_bicubic_1024_uint8_fp32",
+        "norm": "nonzero_p0.5_p99.5"
+      },
+      "adaptation": {
+        "method": "episodic_tta_B2_B8",
+        "steps": 3,
+        "lr": 0.0005,
+        "optimizer": "AdamW",
+        "roi_aware": false,
+        "episodic_rollback": true
+      },
+      "safety": {
+        "mode_B5": "legacy_rule",
+        "mode_B6": "source_calibrated_rule",
+        "mode_B7": "catastrophe_guard",
+        "mode_B8": "source_calibrated_single_feature_drift_risk"
+      },
+      "checkpoints": {
+        "adapter": {
+          "relative_path": "prostate_HK/adapter_best.pth",
+          "bytes": 855561,
+          "sha256": "ecf1453d2998ee37f5cdc4f4c36490d3937b449fd127d86899c83966d462442a"
+        },
+        "locator": {
+          "relative_path": "box_locator_HK.pth",
+          "bytes": 1966205,
+          "sha256": "e852cb8f8875ad29b5ff7001a0640138146a2586d230056b8d5ba35acdc48455"
+        },
+        "calibration": {
+          "filename": "calibration_v2_HK.json",
+          "bytes": 10686,
+          "sha256": "2414ff26258ce0061d89aef552e01b8b20e87292f1d34da2ea5d5cde2e9b5eca"
+        }
+      },
+      "known_limitations": "Whole-gland binary segmentation only. Coarse 128x128 locator misses apex/base slices. B8 safety gate showed weak cross-site discrimination (mean outer-site AUROC 0.5153). HK is exploratory."
+    },
+    {
+      "model_id": "prostate.v2.I2CVB",
+      "organ": "prostate",
+      "anatomical_structures": [
+        "whole_gland"
+      ],
+      "architecture": "Frozen MedSAM ViT-B + ResidualBottleneckAdapter(256->64->256, 70,208 params) + CoarseProstateUNet(out=1, 482,449 params)",
+      "source_repository": "SharathSachin29/prostate-mri",
+      "source_version": "57dd648 (v1_v2_frozen)",
+      "is_default": false,
+      "status": "trained_verified",
+      "protocol": "SAML 6-site Leave-One-Site-Out (outer fold, held-out I2CVB)",
+      "supported_input_formats": [
+        ".nii",
+        ".nii.gz (3D T2w axial)"
+      ],
+      "supported_modes": [
+        "B0",
+        "B1",
+        "B2",
+        "B3",
+        "B4",
+        "B5",
+        "B6",
+        "B7",
+        "B8"
+      ],
+      "default_mode": "B8",
+      "preprocessing": {
+        "orientation": "canonical_RAS",
+        "locator_resize": "skimage_linear_128",
+        "medsam_resize": "skimage_bicubic_1024_uint8_fp32",
+        "norm": "nonzero_p0.5_p99.5"
+      },
+      "adaptation": {
+        "method": "episodic_tta_B2_B8",
+        "steps": 3,
+        "lr": 0.0005,
+        "optimizer": "AdamW",
+        "roi_aware": false,
+        "episodic_rollback": true
+      },
+      "safety": {
+        "mode_B5": "legacy_rule",
+        "mode_B6": "source_calibrated_rule",
+        "mode_B7": "catastrophe_guard",
+        "mode_B8": "source_calibrated_single_feature_drift_risk"
+      },
+      "checkpoints": {
+        "adapter": {
+          "relative_path": "prostate_I2CVB/adapter_best.pth",
+          "bytes": 855305,
+          "sha256": "50263a3ad757dbea97b27c2012c6d8ef5664be5d83c33ef24eaaa1d593f56e7b"
+        },
+        "locator": {
+          "relative_path": "box_locator_I2CVB.pth",
+          "bytes": 1966499,
+          "sha256": "65bc4bd301c4f8319ee61b00a0700eba6eebbaa4c323abb64ebe5bef140adc50"
+        },
+        "calibration": {
+          "filename": "calibration_v2_I2CVB.json",
+          "bytes": 5909,
+          "sha256": "670e683827362de67542244b47c3e82f0f91f97235aa0d1650c63181a9b590c0"
+        }
+      },
+      "known_limitations": "Whole-gland binary segmentation only. Coarse 128x128 locator misses apex/base slices. B8 safety gate showed weak cross-site discrimination (mean outer-site AUROC 0.5153)."
+    },
+    {
+      "model_id": "prostate.v2.RUNMC",
+      "organ": "prostate",
+      "anatomical_structures": [
+        "whole_gland"
+      ],
+      "architecture": "Frozen MedSAM ViT-B + ResidualBottleneckAdapter(256->64->256, 70,208 params) + CoarseProstateUNet(out=1, 482,449 params)",
+      "source_repository": "SharathSachin29/prostate-mri",
+      "source_version": "57dd648 (v1_v2_frozen)",
+      "is_default": false,
+      "status": "trained_verified",
+      "protocol": "SAML 6-site Leave-One-Site-Out (outer fold, held-out RUNMC)",
+      "supported_input_formats": [
+        ".nii",
+        ".nii.gz (3D T2w axial)"
+      ],
+      "supported_modes": [
+        "B0",
+        "B1",
+        "B2",
+        "B3",
+        "B4",
+        "B5",
+        "B6",
+        "B7",
+        "B8"
+      ],
+      "default_mode": "B8",
+      "preprocessing": {
+        "orientation": "canonical_RAS",
+        "locator_resize": "skimage_linear_128",
+        "medsam_resize": "skimage_bicubic_1024_uint8_fp32",
+        "norm": "nonzero_p0.5_p99.5"
+      },
+      "adaptation": {
+        "method": "episodic_tta_B2_B8",
+        "steps": 3,
+        "lr": 0.0005,
+        "optimizer": "AdamW",
+        "roi_aware": false,
+        "episodic_rollback": true
+      },
+      "safety": {
+        "mode_B5": "legacy_rule",
+        "mode_B6": "source_calibrated_rule",
+        "mode_B7": "catastrophe_guard",
+        "mode_B8": "source_calibrated_single_feature_drift_risk"
+      },
+      "checkpoints": {
+        "adapter": {
+          "relative_path": "prostate_RUNMC/adapter_best.pth",
+          "bytes": 856073,
+          "sha256": "1bf883fdf2099d805da90ce8ed4ed96dd12e688ae81005585eb21a5a0342160e"
+        },
+        "locator": {
+          "relative_path": "box_locator_RUNMC.pth",
+          "bytes": 1966499,
+          "sha256": "7a0ad8842d8373e15c95df3d96a09fe2c808ba0c072fad66937806c314058230"
+        },
+        "calibration": {
+          "filename": "calibration_v2_RUNMC.json",
+          "bytes": 5826,
+          "sha256": "04644a3766220e981c944734a8e8d015f7918be8b75e9be9504745073fa22cfe"
+        }
+      },
+      "known_limitations": "Whole-gland binary segmentation only. Coarse 128x128 locator misses apex/base slices. B8 safety gate showed weak cross-site discrimination (mean outer-site AUROC 0.5153)."
+    },
+    {
+      "model_id": "prostate.v2.UCL",
+      "organ": "prostate",
+      "anatomical_structures": [
+        "whole_gland"
+      ],
+      "architecture": "Frozen MedSAM ViT-B + ResidualBottleneckAdapter(256->64->256, 70,208 params) + CoarseProstateUNet(out=1, 482,449 params)",
+      "source_repository": "SharathSachin29/prostate-mri",
+      "source_version": "57dd648 (v1_v2_frozen)",
+      "is_default": false,
+      "status": "trained_verified",
+      "protocol": "SAML 6-site Leave-One-Site-Out (outer fold, held-out UCL)",
+      "supported_input_formats": [
+        ".nii",
+        ".nii.gz (3D T2w axial)"
+      ],
+      "supported_modes": [
+        "B0",
+        "B1",
+        "B2",
+        "B3",
+        "B4",
+        "B5",
+        "B6",
+        "B7",
+        "B8"
+      ],
+      "default_mode": "B8",
+      "preprocessing": {
+        "orientation": "canonical_RAS",
+        "locator_resize": "skimage_linear_128",
+        "medsam_resize": "skimage_bicubic_1024_uint8_fp32",
+        "norm": "nonzero_p0.5_p99.5"
+      },
+      "adaptation": {
+        "method": "episodic_tta_B2_B8",
+        "steps": 3,
+        "lr": 0.0005,
+        "optimizer": "AdamW",
+        "roi_aware": false,
+        "episodic_rollback": true
+      },
+      "safety": {
+        "mode_B5": "legacy_rule",
+        "mode_B6": "source_calibrated_rule",
+        "mode_B7": "catastrophe_guard",
+        "mode_B8": "source_calibrated_single_feature_drift_risk"
+      },
+      "checkpoints": {
+        "adapter": {
+          "relative_path": "prostate_UCL/adapter_best.pth",
+          "bytes": 855817,
+          "sha256": "8719dabe7a779354aa8f3af5b6f39e59015efe93aaea5341f2fd8c6450a1370e"
+        },
+        "locator": {
+          "relative_path": "box_locator_UCL.pth",
+          "bytes": 1966303,
+          "sha256": "0d6de857f75a12696d12155f2fc055a6dbdb595e8f3d30d176faeed373188c63"
+        },
+        "calibration": {
+          "filename": "calibration_v2_UCL.json",
+          "bytes": 6010,
+          "sha256": "39e1d9134ac1bb6e1a24927bef3133fc14b1fe2b88bade9259ae43df82ba6663"
+        }
+      },
+      "known_limitations": "Whole-gland binary segmentation only. Coarse 128x128 locator misses apex/base slices. B8 safety gate showed weak cross-site discrimination (mean outer-site AUROC 0.5153)."
+    }
+  ]
+}
