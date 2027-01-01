@@ -44,6 +44,7 @@ class LocalizeResponse(BaseModel):
     missing_structures: List[str]
     latency_ms: float
     model_switched: bool
+    localization_mode: str = "L0"
     vram: Dict[str, Any]
     warnings: List[str] = Field(default_factory=list)
 
@@ -66,6 +67,7 @@ class SegmentResponse(BaseModel):
     structures_requested: List[str]
     label_map: Dict[str, str]
     prompt_source: str
+    localization_mode: str = "L0"
     bounding_boxes_xyxy: Dict[str, Optional[List[int]]]
     foreground_pixels_baseline: Dict[str, int]
     foreground_pixels_final: Dict[str, int]

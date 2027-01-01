@@ -45,6 +45,11 @@ async def localize(request: Request, body: LocalizeRequest) -> LocalizeResponse:
         structures=body.structures,
         structure=body.structure,
     )
+    if body.organ == "cardiac" and body.localization_mode != "L0":
+        raise ValidationError(
+            f"localization_mode='{body.localization_mode}' is prostate-only and cannot be used with cardiac MRI.",
+            code="unsupported_localization_mode",
+        )
     img_rec = state.session_manager.get_image(body.image_id)
     img_path = Path(img_rec["file_path"])
 
@@ -64,6 +69,7 @@ async def localize(request: Request, body: LocalizeRequest) -> LocalizeResponse:
                 entry=entry,
                 slice_index=body.slice_index,
                 frame_index=body.frame_index,
+                localization_mode=body.localization_mode,
             )
         return sw, res
 
@@ -85,6 +91,7 @@ async def localize(request: Request, body: LocalizeRequest) -> LocalizeResponse:
         missing_structures=res["missing_structures"],
         latency_ms=res["latency_ms"],
         model_switched=bool(sw["switched"]),
+        localization_mode=body.localization_mode if body.organ == "prostate" else "L0",
         vram=get_vram_stats(state.foundation.device),
         warnings=res["warnings"],
     )
@@ -113,6 +120,11 @@ async def _run_segmentation(request: Request, body: SegmentRequest, *, force_ada
         structures=body.structures,
         structure=body.structure,
     )
+    if body.organ == "cardiac" and body.localization_mode != "L0":
+        raise ValidationError(
+            f"localization_mode='{body.localization_mode}' is prostate-only and cannot be used with cardiac MRI.",
+            code="unsupported_localization_mode",
+        )
     img_rec = state.session_manager.get_image(body.image_id)
     img_path = Path(img_rec["file_path"])
     result_id = uuid.uuid4().hex[:16]
@@ -164,6 +176,7 @@ async def _run_segmentation(request: Request, body: SegmentRequest, *, force_ada
                 frame_index=body.frame_index,
                 manual_box_xyxy=body.manual_box_xyxy,
                 seed=body.seed,
+                localization_mode=body.localization_mode,
             )
             ctx = res["context"]
             mask_path = state.settings.results_dir / f"{result_id}_mask.npy"
@@ -231,6 +244,7 @@ async def _run_segmentation(request: Request, body: SegmentRequest, *, force_ada
         structures_requested=structs,
         label_map=res["label_map"],
         prompt_source=res["prompt_source"],
+        localization_mode=body.localization_mode if body.organ == "prostate" else "L0",
         bounding_boxes_xyxy=res["boxes_xyxy"],
         foreground_pixels_baseline=res["fg_base"],
         foreground_pixels_final=res["fg_final"],

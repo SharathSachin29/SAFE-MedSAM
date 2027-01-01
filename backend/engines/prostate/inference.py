@@ -32,6 +32,7 @@ from backend.engines.prostate.preprocessing import (
     ProstateSliceContext,
     extract_prostate_box,
     generate_perturbed_boxes_1024,
+    interpolate_volume_boxes_l5,
     load_prostate_slice,
     normalize_prostate_slice,
     prepare_prostate_locator_input,
@@ -90,15 +91,82 @@ class ProstateEngine:
         self._cal = None
         self._verified_hashes = {}
 
-    def _run_locator(self, slice_hw: np.ndarray) -> Tuple[Optional[Tuple[int, int, int, int]], float]:
+    def _run_locator(
+        self,
+        slice_hw: np.ndarray,
+        *,
+        largest_cc: bool = False,
+    ) -> Tuple[Optional[Tuple[int, int, int, int]], float]:
         assert self._locator is not None
         hw = (int(slice_hw.shape[0]), int(slice_hw.shape[1]))
         inp = prepare_prostate_locator_input(slice_hw, size=128)
         with torch.no_grad():
             prob = torch.sigmoid(self._locator(torch.from_numpy(inp).to(self.foundation.device)))[0, 0].float().cpu().numpy()
-        box = extract_prostate_box(prob, hw, threshold=0.35, min_area=20, pad=12)
+        box = extract_prostate_box(prob, hw, threshold=0.35, min_area=20, pad=12, largest_cc=largest_cc)
         conf = float(np.quantile(prob, 0.98))
         return box, conf
+
+    def _run_volume_locator_l5(
+        self,
+        nifti_path: Path,
+        ctx: ProstateSliceContext,
+    ) -> Tuple[Optional[Tuple[int, int, int, int]], float, str]:
+        """Research-only P8 L5 volume-context locator operating strictly on one uploaded volume."""
+        import nibabel as nib
+
+        assert self._locator is not None
+        nii = nib.load(str(nifti_path))
+        arr_orig = np.asarray(nii.dataobj, dtype=np.float32)
+        orig_ornt = nib.orientations.io_orientation(nii.affine)
+        canon_ornt = nib.orientations.axcodes2ornt(("R", "A", "S"))
+        canon_vol = nib.orientations.apply_orientation(arr_orig, nib.orientations.ornt_transform(orig_ornt, canon_ornt))
+
+        nz = int(canon_vol.shape[2])
+        hw = (int(canon_vol.shape[0]), int(canon_vol.shape[1]))
+        raw_boxes: List[Optional[Tuple[int, int, int, int]]] = []
+        confs: List[float] = []
+        for z in range(nz):
+            sl = np.ascontiguousarray(canon_vol[:, :, z], dtype=np.float32)
+            b, c = self._run_locator(sl, largest_cc=True)
+            raw_boxes.append(b)
+            confs.append(c)
+
+        l5_boxes = interpolate_volume_boxes_l5(raw_boxes, max_gap=2)
+        zi = int(ctx.slice_index_used)
+        src = "l5_interpolated" if (raw_boxes[zi] is None and l5_boxes[zi] is not None) else (
+            "l5_suppressed_outlier" if (raw_boxes[zi] is not None and l5_boxes[zi] is None) else "l5_kept_l3"
+        )
+        return l5_boxes[zi], confs[zi], src
+
+    def _resolve_auto_box(
+        self,
+        nifti_path: Path,
+        ctx: ProstateSliceContext,
+        localization_mode: str,
+    ) -> Tuple[Optional[Tuple[int, int, int, int]], float, str, List[str]]:
+        if localization_mode == "L0":
+            box, conf = self._run_locator(ctx.slice_hw, largest_cc=False)
+            return box, conf, "automatic_locator", []
+        if localization_mode == "L3":
+            box, conf = self._run_locator(ctx.slice_hw, largest_cc=True)
+            return (
+                box,
+                conf,
+                "automatic_locator_L3_largest_cc",
+                ["Research-only localization_mode=L3 (single-slice largest CC). Exploratory SAML evidence; not yet externally validated."],
+            )
+        if localization_mode == "L5":
+            box, conf, src_tag = self._run_volume_locator_l5(nifti_path, ctx)
+            return (
+                box,
+                conf,
+                f"automatic_locator_L5_{src_tag}",
+                ["Research-only localization_mode=L5 (volume-context longest-run + gap<=2 interpolation on this single volume only). Exploratory SAML evidence; not yet externally validated."],
+            )
+        raise ValidationError(
+            f"Unsupported prostate localization_mode '{localization_mode}'. Allowed: L0, L3, L5.",
+            code="unsupported_localization_mode",
+        )
 
     def localize(
         self,
@@ -107,19 +175,23 @@ class ProstateEngine:
         entry: Dict[str, Any],
         slice_index: Optional[int],
         frame_index: int = 0,
+        localization_mode: str = "L0",
     ) -> Dict[str, Any]:
         t0 = time.perf_counter()
         self.load_model(entry)
         ctx = load_prostate_slice(nifti_path, slice_index=slice_index, frame_index=frame_index)
         hw = (int(ctx.slice_hw.shape[0]), int(ctx.slice_hw.shape[1]))
-        box, conf = self._run_locator(ctx.slice_hw)
+        box, conf, _src, loc_warnings = self._resolve_auto_box(nifti_path, ctx, localization_mode)
         detected = ["whole_gland"] if box is not None else []
         missing = [] if box is not None else ["whole_gland"]
-        warnings = ["Automatic localization did not detect prostate ROI on this slice."] if missing else []
+        warnings = list(loc_warnings)
+        if missing:
+            warnings.append("Automatic localization did not detect prostate ROI on this slice.")
         return {
             "slice_index": ctx.slice_index_used,
             "frame_index": 0,
             "image_hw": list(hw),
+            "localization_mode": localization_mode,
             "boxes_xyxy": {"whole_gland": [int(v) for v in box] if box is not None else None},
             "locator_confidences": {"whole_gland": round(conf, 4)},
             "detected_structures": detected,
@@ -138,6 +210,7 @@ class ProstateEngine:
         frame_index: int = 0,
         manual_box_xyxy: Optional[Sequence[float]] = None,
         seed: int = 42,
+        localization_mode: str = "L0",
     ) -> Dict[str, Any]:
         t0 = time.perf_counter()
         self.load_model(entry)
@@ -148,6 +221,7 @@ class ProstateEngine:
 
         ctx: ProstateSliceContext = load_prostate_slice(nifti_path, slice_index=slice_index, frame_index=frame_index)
         hw = (int(ctx.slice_hw.shape[0]), int(ctx.slice_hw.shape[1]))
+        loc_warnings: List[str] = []
 
         if manual_box_xyxy is not None:
             x1, y1, x2, y2 = [int(round(v)) for v in manual_box_xyxy]
@@ -159,8 +233,7 @@ class ProstateEngine:
             loc_conf = 1.0
             prompt_source = "manual_box"
         else:
-            box, loc_conf = self._run_locator(ctx.slice_hw)
-            prompt_source = "automatic_locator"
+            box, loc_conf, prompt_source, loc_warnings = self._resolve_auto_box(nifti_path, ctx, localization_mode)
 
         if box is None:
             empty = np.zeros(hw, dtype=np.uint8)
@@ -180,7 +253,7 @@ class ProstateEngine:
                 "rollback_verified": True,
                 "per_structure_diagnostics": {"whole_gland": {"status": "SKIPPED_NO_AUTO_BOX", "locator_conf": round(loc_conf, 4)}},
                 "checkpoint_identifiers": dict(self._verified_hashes),
-                "warnings": ["Automatic localization failed to detect the prostate on this slice."],
+                "warnings": list(loc_warnings) + ["Automatic localization failed to detect the prostate on this slice."],
                 "latency_ms": round((time.perf_counter() - t0) * 1000.0, 2),
             }
 
@@ -379,7 +452,7 @@ class ProstateEngine:
             raise
 
         self.foundation.assert_frozen()
-        warnings = []
+        warnings = list(loc_warnings)
         if mode == "B8":
             warnings.append(
                 "Note: b8_risk_score is a standardized linear z-score (compared directly to b8_risk_threshold). "
@@ -393,6 +466,7 @@ class ProstateEngine:
             "mask_final": final_mask,
             "label_map": {str(k): v for k, v in PROSTATE_LABEL_MAP.items()},
             "prompt_source": prompt_source,
+            "localization_mode": localization_mode,
             "boxes_xyxy": {"whole_gland": [int(v) for v in box]},
             "fg_base": {"whole_gland": int(base_mask.sum())},
             "fg_final": {"whole_gland": int(final_mask.sum())},
