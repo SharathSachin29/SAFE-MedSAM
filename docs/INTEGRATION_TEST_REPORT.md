@@ -19,4 +19,4 @@
 | Phase D Full unload (`unload_foundation=true`) | **PASS** | VRAM dropped to `0.0 MiB` |
 | Phase E Post-test original checkpoint verification (`85` files) | **PASS** | `0` mismatches |
 | Real GPU OOM exhaustion test | **NOT TESTED** | Intentionally avoided exhausting real GPU; OOM handler code & `503 gpu_oom` path implemented |
-| Clean-clone verification | **PENDING** | Executed after GitHub push |
+| Clean-clone verification (`HEAD 0587e74`, live HTTP on `127.0.0.1:8000`) | **PASS** | `check_environment`, `verify_checkpoints` (`8/8`), `/docs` (`200`), `smoke_test`, & 4 alternating real-GPU requests (`0` drift) |
