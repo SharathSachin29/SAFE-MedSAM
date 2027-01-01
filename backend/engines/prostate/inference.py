@@ -306,11 +306,8 @@ class ProstateEngine:
                 self._adapter.eval()
                 with torch.no_grad():
                     post_probs_t, post_ent, post_dis = _measure()
-                    is_finite = (
-                        is_finite
-                        and bool(torch.isfinite(post_probs_t).all())
-                        and all(bool(torch.isfinite(v).all()) for v in params)
-                    )
+                    params_finite = all(bool(torch.isfinite(v).all()) for v in params)
+                    is_finite = is_finite and bool(torch.isfinite(post_probs_t).all()) and params_finite
                     drift = float(sum((v.float() - a.float()).square().sum() for v, a in zip(params, anchors)).sqrt().item())
 
                 cand_mask = (post_probs_t[0, 0].cpu().numpy() > 0.5).astype(np.uint8) if is_finite else base_mask.copy()
@@ -324,6 +321,9 @@ class ProstateEngine:
                 features: Dict[str, Any] = {
                     "is_finite": bool(is_finite),
                     "losses_finite": bool(losses_finite),
+                    "has_invalid_adapter_params": bool(not params_finite),
+                    "pre_is_empty": bool(int(base_mask.sum()) == 0),
+                    "post_is_empty": bool(int(cand_mask.sum()) == 0),
                     "locator_conf": float(loc_conf),
                     "entropy_pre": float(pre_ent),
                     "entropy": float(post_ent),
@@ -382,8 +382,9 @@ class ProstateEngine:
         warnings = []
         if mode == "B8":
             warnings.append(
-                "Note: Across the 6-site LOSO benchmark, B8 safety gate showed weak cross-site discrimination "
-                "(mean outer-site AUROC 0.5153). Do not interpret b8_risk_score as a clinical probability."
+                "Note: b8_risk_score is a standardized linear z-score (compared directly to b8_risk_threshold). "
+                "b8_risk_display_sigmoid is an uncalibrated display value only, NOT a probability of harm. "
+                "Across the 6-site LOSO benchmark, B8 showed weak cross-site discrimination (mean outer-site AUROC 0.5153)."
             )
         return {
             "context": ctx,

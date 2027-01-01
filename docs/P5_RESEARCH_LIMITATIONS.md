@@ -1,0 +1,12 @@
+# P5 — Research Limitations
+
+1. **Single-slice API vs 3D benchmark evaluation:** The live REST API executes deterministic **2D slice inference** (preserving exact native NIfTI geometry via single-slice insertion into zero volume on export). It does **not** claim full-volume 3D automatic inference in the HTTP endpoint.
+2. **Prostate coarse localization bottleneck:** The `128×128` 2D `CoarseProstateUNet` misses apex/base slices (`~70.6%` recall on external blind test `prostate158_test_001`), accounting for most of the gap between automatic (`~0.61–0.65`) and oracle GT-box (`0.9209`) MedSAM Dice.
+3. **Near-chance prostate `B8` harm detection:** Even after the P1 linear z-score fix (`2,183/2,184` exact replay parity), `B8` achieves `AUROC = 0.5153` (`AUPRC = 0.2364` vs `0.2317` prevalence) and `B8 - B4 = +0.0000` (n.s.) across `104` outer LOSO patients. Its narrow drift variance (`CV = 2.51%`) makes z-gating brittle to small upstream shifts.
+4. **Cardiac `M8` low-event failure & `P2-A..F` utility paradox:** `30/36` `M8` cells skipped (`21` zero/low harm events, `9` single-class CV folds). While `P2-A..F` reach `AUROC@.005 = 0.76–0.85`, **every one** loses to both `M5` and matched-coverage random `M9` at conservative `1`-step `lr=1e-4` TTA because large magnitude updates are net-beneficial on average.
+5. **Cross-organ `entropy_delta` sign inversion:** Cardiac harm correlates with `-entropy_delta` (`pre - post`), while prostate harm correlates with `+entropy_delta` (`post - pre`).
+6. **`param_drift` collapse under controlled stress tests:** Cardiac `param_drift` drops from apparent pooled `0.7764` (confounded by `num_steps`) to `0.20–0.30` (`AUROC@.010`) inside fixed `(steps, lr)` regimes.
+7. **MedSAM pretraining overlap disclosure:** M&Ms cardiac MRI is disclosed in literature as part of MedSAM pretraining (reflected by `0.9220` LV / `0.9147` RV oracle zero-shot Dice despite `0.1901` MYO collapse).
+8. **Missing `HK` per-slice logs:** Prostate `HK` outer fold has `0` saved `per_slice_decisions.csv` files; slice-level safety replay covers `5` sites (`2,184` slices), never claimed as `6`-site slice replay.
+9. **Baseline protocol gaps:** `nnU-Net 2D` ran with reduced epochs (`50ep` cardiac / `100ep` prostate) for 6 GB VRAM; prostate `DecoderFT` and `nnU-Net 2D` have `seed=42` only.
+10. **LOSO vs LOVO for prostate:** SAML prostate CSV lacks scanner manufacturer metadata; prostate evaluation is strictly Leave-One-Site-Out (`LOSO`), **not** Leave-One-Vendor-Out (`LOVO`).
