@@ -1,0 +1,49 @@
+organ,benchmark,aggregation,subset,method,n_units,dice,hd95_mm,delta_vs_baseline,nt_lt_0,harm_lt_005,auroc_005,auprc_005,notes
+cardiac,M&Ms_V1_3seed,vendor_macro_3seed,LV,M0,316,0.8682,11.29,-0.01153,0.741,0.5886,,,zero-shot MedSAM
+cardiac,M&Ms_V1_3seed,vendor_macro_3seed,LV,M1,316,0.8797,10.59,0.0,0.0,0.0,,,70K adapter baseline
+cardiac,M&Ms_V1_3seed,vendor_macro_3seed,LV,M2,316,0.8799,10.48,0.00028,0.433,0.0032,,,TENT entropy min
+cardiac,M&Ms_V1_3seed,vendor_macro_3seed,LV,M3,316,0.8800,10.54,0.00032,0.408,0.0,,,prompt consistency
+cardiac,M&Ms_V1_3seed,vendor_macro_3seed,LV,M5,316,0.8800,10.47,0.00031,0.421,0.0,,,combined TTA (default)
+cardiac,M&Ms_V1_3seed,vendor_macro_3seed,LV,M8,316,0.8798,10.57,0.00008,0.101,0.0,,,30/36 cells skipped
+cardiac,M&Ms_V1_3seed,vendor_macro_3seed,LV,M13_dec,316,0.8802,10.66,0.00085,0.396,0.1646,,,4.06M decoder FT
+cardiac,M&Ms_V1_3seed,vendor_macro_3seed,LV,M12_nnUNet,316,0.8951,5.69,0.01693,0.275,0.2532,,,2D 50ep INCOMPATIBLE_PROTOCOL
+cardiac,M&Ms_V1_3seed,vendor_macro_3seed,MYO,M0,316,0.4857,17.53,-0.30049,1.0,1.0,,,zero-shot collapse on annulus
+cardiac,M&Ms_V1_3seed,vendor_macro_3seed,MYO,M1,316,0.7974,10.91,0.0,0.0,0.0,,,70K adapter baseline
+cardiac,M&Ms_V1_3seed,vendor_macro_3seed,MYO,M2,316,0.7985,10.38,0.00113,0.342,0.0158,,,TENT entropy min
+cardiac,M&Ms_V1_3seed,vendor_macro_3seed,MYO,M3,316,0.7983,10.62,0.00086,0.361,0.0127,,,prompt consistency
+cardiac,M&Ms_V1_3seed,vendor_macro_3seed,MYO,M5,316,0.7986,10.38,0.00129,0.317,0.0063,,,combined TTA (default)
+cardiac,M&Ms_V1_3seed,vendor_macro_3seed,MYO,M8,316,0.7977,10.73,0.00037,0.389,0.0,,,30/36 cells skipped
+cardiac,M&Ms_V1_3seed,vendor_macro_3seed,MYO,M13_dec,316,0.7940,10.49,-0.00198,0.532,0.3639,,,4.06M decoder FT
+cardiac,M&Ms_V1_3seed,vendor_macro_3seed,MYO,M12_nnUNet,316,0.8161,5.11,0.01846,0.256,0.2184,,,2D 50ep INCOMPATIBLE_PROTOCOL
+cardiac,M&Ms_V1_3seed,vendor_macro_3seed,RV,M0,316,0.8487,9.38,-0.00533,0.683,0.4589,,,zero-shot MedSAM
+cardiac,M&Ms_V1_3seed,vendor_macro_3seed,RV,M1,316,0.8543,9.09,0.0,0.0,0.0,,,70K adapter baseline
+cardiac,M&Ms_V1_3seed,vendor_macro_3seed,RV,M2,316,0.8547,9.06,0.00029,0.440,0.0063,,,TENT entropy min
+cardiac,M&Ms_V1_3seed,vendor_macro_3seed,RV,M3,316,0.8544,9.03,0.00007,0.475,0.0,,,prompt consistency
+cardiac,M&Ms_V1_3seed,vendor_macro_3seed,RV,M5,316,0.8547,9.04,0.00033,0.430,0.0032,,,combined TTA (default)
+cardiac,M&Ms_V1_3seed,vendor_macro_3seed,RV,M8,316,0.8544,9.09,0.00003,0.063,0.0,,,30/36 cells skipped
+cardiac,M&Ms_V1_3seed,vendor_macro_3seed,RV,M13_dec,316,0.8531,9.17,-0.00104,0.484,0.2025,,,4.06M decoder FT
+cardiac,M&Ms_V1_3seed,vendor_macro_3seed,RV,M12_nnUNet,316,0.8546,6.69,0.00171,0.370,0.3038,,,2D 50ep INCOMPATIBLE_PROTOCOL
+cardiac,P2_Condition1,pooled_3d_obs,ALL,M5_always_accept,5688,0.84249,9.754,0.000647,0.4342,0.0311,,,beats all P2-A..F and M9
+cardiac,P2_Condition1,pooled_3d_obs,ALL,M8_logistic,5688,0.84201,9.894,0.000162,0.0592,0.0105,,,cov=0.1399 ben_rej=0.8566
+cardiac,P2_Condition1,pooled_3d_obs,ALL,P2-A_area_change,5688,0.84202,9.919,0.000172,0.3569,0.0095,0.8521,0.1562,excess_vs_m9=-0.000332
+cardiac,P2_Condition1,pooled_3d_obs,ALL,P2-B_mask_dis,5688,0.84205,9.904,0.000199,0.3613,0.0105,0.8485,0.1583,excess_vs_m9=-0.000318
+cardiac,P2_Condition1,pooled_3d_obs,ALL,P2-E_ecdf_AB,5688,0.84203,9.915,0.000182,0.3592,0.0091,0.8542,0.1531,excess_vs_m9=-0.000326
+prostate,V1_V2_outer_LOSO,5site_macro_patient,whole_gland,B0,104,0.5969,33.958,-0.0011,0.4135,0.3846,,,HK exploratory excluded
+prostate,V1_V2_outer_LOSO,5site_macro_patient,whole_gland,B1,104,0.6062,34.023,0.0,0.0,0.0,,,70K adapter baseline
+prostate,V1_V2_outer_LOSO,5site_macro_patient,whole_gland,B2,104,0.6103,33.492,0.00555,0.375,0.1731,,,TENT entropy min
+prostate,V1_V2_outer_LOSO,5site_macro_patient,whole_gland,B3,104,0.6118,32.954,0.00998,0.3269,0.2212,,,prompt consistency
+prostate,V1_V2_outer_LOSO,5site_macro_patient,whole_gland,B4,104,0.6117,33.370,0.00714,0.2692,0.1346,,,combined TTA
+prostate,V1_V2_outer_LOSO,5site_macro_patient,whole_gland,B5,104,0.6049,33.953,-0.00055,0.625,0.1442,,,V1 risk gate
+prostate,V1_V2_outer_LOSO,5site_macro_patient,whole_gland,B6,104,0.6049,33.939,-0.00039,0.5769,0.125,,,raw drift gate
+prostate,V1_V2_outer_LOSO,5site_macro_patient,whole_gland,B7,104,0.6118,33.370,0.00719,0.2692,0.1346,,,catastrophe guard
+prostate,V1_V2_outer_LOSO,5site_macro_patient,whole_gland,B8,104,0.6117,33.389,0.00715,0.2404,0.1058,0.5153,0.2364,default (P1 linear-z fixed)
+prostate,V1_V2_outer_LOSO,6site_macro_patient,whole_gland,DecoderFT,116,0.6909,,,,,seed=42 only
+prostate,V1_V2_outer_LOSO,6site_macro_patient,whole_gland,nnUNet_2d_100ep,116,0.8251,,,,,100ep bs=8 seed=42
+prostate,Oracle_Diagnostic,6site_macro_patient,whole_gland,MedSAM_GT_box,116,0.9209,3.02,,,,,NOT label-free
+prostate,P3_slice_replay,5site_slice_pooled,whole_gland,B7+P3-EntDelta@0.90,2184,0.49572,,0.001846,0.2775,,0.5729,0.2576,exploratory only
+prostate,P3_slice_replay,5site_slice_pooled,whole_gland,B8_corrected@0.90,2184,0.49526,,0.001382,0.2614,,0.5153,0.2364,default preserved
+prostate,External_Blind_Test,single_case,prostate158_001,B0,1,0.6631,10.238,,,,,n=1 CPU only
+prostate,External_Blind_Test,single_case,prostate158_001,B1,1,0.6735,10.346,,,,,n=1 CPU only
+prostate,External_Blind_Test,single_case,prostate158_001,B4,1,0.6668,10.619,,,,,n=1 CPU only
+prostate,External_Blind_Test,single_case,prostate158_001,B8,1,0.6679,10.540,,,,,n=1 CPU only
+prostate,External_Blind_Test,single_case,prostate158_001,nnUNet_2d_fold0,1,0.5999,10.611,,,,,n=1 CPU only

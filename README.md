@@ -8,16 +8,16 @@
 
 ## 1. Project Overview
 
-**SAFE-MedSAM** is a unified, software-level FastAPI research backend integrating **two independently trained medical MRI segmentation engines** over a single shared, read-only, frozen **MedSAM ViT-B** foundation backbone (`93,735,472` params, `Apache-2.0`):
+**SAFE-MedSAM** is a unified, offline-capable FastAPI research backend integrating **two independently trained medical MRI segmentation engines** over a single shared, read-only, frozen **MedSAM ViT-B** foundation backbone (`93,735,472` params, `Apache-2.0`):
 
 1. **Cardiac MRI Engine (`SAFE-MedSAM-MnMs` V1):** Segments **Left Ventricle (`LV`)**, **Myocardium (`MYO`)**, and **Right Ventricle (`RV`)** from 3D/4D short-axis cine NIfTI volumes (`cardiac.mnms.v1.fold_D.seed42` default; all 12 vendor×seed folds registered).
-2. **Prostate MRI Engine (`SAFE-MedSAM` V1/V2):** Segments **whole-gland prostate (`whole_gland`)** from 3D T2w NIfTI volumes (`prostate.v2.BIDMC` default, `B8`; all 6 LOSO sites registered).
+2. **Prostate MRI Engine (`SAFE-MedSAM` V1/V2):** Segments **whole-gland prostate (`whole_gland`)** from 3D T2w NIfTI volumes (`prostate.v2.BIDMC` default, P1-corrected `B8`; all 6 LOSO sites registered).
 
-> **No weights are merged or averaged.** Cardiac and prostate engines maintain completely separate trained adapters, locators, preprocessing pipelines, adaptation hyperparameters, safety mechanisms, and native-space NIfTI export geometry.
+> **No weights are merged or averaged.** Both engines keep completely isolated architectures, trained adapters, locators, preprocessing, adaptation settings, safety mechanisms, and native-space NIfTI export geometry.
 
 ---
 
-## 2. Integrated Architecture
+## 2. Architecture
 
 ```mermaid
 flowchart TB
@@ -29,105 +29,69 @@ flowchart TB
     Mgr --> C["Isolated Cardiac Engine (backend/engines/cardiac)"]
     Mgr --> P["Isolated Prostate Engine (backend/engines/prostate)"]
     C --> CLoc["CoarseCardiacUNet (LV/MYO/RV) + 3x Residual Adapter + M5_TTA"]
-    P --> PLoc["CoarseProstateUNet (whole_gland) + Residual Adapter + B0-B8 Gate"]
+    P --> PLoc["CoarseProstateUNet (whole_gland) + Residual Adapter + B0-B8 Gate (P1 Fixed)"]
 ```
-
-### Model Switching Lifecycle (6 GB VRAM Safe)
-1. Verify adaptation state rolled back bit-for-bit (`try/finally` + `torch.equal`).
-2. Release inactive organ adapters & locators (`unload()` + `gc.collect()` + `torch.cuda.synchronize()` + `torch.cuda.empty_cache()`).
-3. Assert frozen MedSAM ViT-B integrity (`trainable == 0`, `eval()`).
-4. Verify SHA-256 & byte size of target organ checkpoints and load strictly (`strict=True`).
-5. Execute inference under single-flight lock (`BoundedInferenceLock`).
 
 ---
 
-## 3. Supported MRI Organs & Modes
+## 3. Supported Organs, Modes & Offline Execution
 
 | Organ | Default Model ID | Structures | Input Formats | Supported Modes | Default Mode |
 |---|---|---|---|---|---|
 | `cardiac` | `cardiac.mnms.v1.fold_D.seed42` | `LV`, `MYO`, `RV` | `.nii`, `.nii.gz` (3D/4D) | `M5_TTA`, `M1`, `locator` | `M5_TTA` |
-| `prostate` | `prostate.v2.BIDMC` | `whole_gland` | `.nii`, `.nii.gz` (3D) | `B0`–`B8` | `B8` |
+| `prostate` | `prostate.v2.BIDMC` | `whole_gland` | `.nii`, `.nii.gz` (3D) | `B0`–`B8` | `B8` (P1-fixed linear z + `B7`) |
 
-Users **must explicitly select** `cardiac` or `prostate` — uploaded NIfTI files are never auto-classified.
+- **100% Local & Offline Verified:** Tested inside an isolated Linux network namespace (`unshare -rn`, outbound blocked, loopback only) — cardiac segmentation, prostate segmentation, model switching, and NIfTI export all **PASS** without internet access ([docs/P6_OFFLINE_INFERENCE_REPORT.md](docs/P6_OFFLINE_INFERENCE_REPORT.md)).
+- **Explicit organ selection required:** Uploaded NIfTI volumes are never auto-classified.
 
 ---
 
-## 4. Installation & Checkpoint Restoration
-
-Full steps in [QUICKSTART.md](QUICKSTART.md).
+## 4. Quick Installation & Startup
 
 ```bash
-# 1. Clone and configure
 git clone https://github.com/SharathSachin29/SAFE-MedSAM.git
 cd SAFE-MedSAM
 cp .env.example .env
-
-# 2. Setup environment (or point SAFE_MEDSAM_PYTHON at an existing CUDA env)
 bash scripts/setup.sh
 
-# 3. Download official MedSAM ViT-B (Apache-2.0, 375 MB) & Cardiac M&Ms V1 bundle (31 MB)
+# Download official Apache-2.0 MedSAM ViT-B (375 MB) & Cardiac M&Ms V1 (31 MB)
 python scripts/download_weights.py --download-medsam --download-cardiac-v1
 
-# 4. Restore authorized Prostate V1/V2 weights into PROSTATE_CHECKPOINTS_DIR
-#    (not redistributed on GitHub Releases; see SharathSachin29/prostate-mri)
+# Restore authorized Prostate V1/V2 weights into PROSTATE_CHECKPOINTS_DIR
+# (kept local/private pending redistribution review; see docs/P6_CHECKPOINT_RESTORATION_GUIDE.md)
 
-# 5. Verify SHA-256 checksums
 python scripts/verify_checkpoints.py
-
-# 6. Start backend (single worker, lazy GPU loading)
 bash scripts/start_backend.sh
 ```
 
-On Windows, launch via Ubuntu WSL2 with `scripts\Start-SAFE-MedSAM.cmd`.
-
-- Backend API: `http://127.0.0.1:8000`
-- Swagger UI: `http://127.0.0.1:8000/docs`
+On Windows (via Ubuntu WSL2): run `Start-SAFE-MedSAM-Backend.cmd` (stop safely with `Stop-SAFE-MedSAM-Backend.cmd`).  
+Local API: `http://127.0.0.1:8000` · Swagger UI: `http://127.0.0.1:8000/docs`.
 
 ---
 
-## 5. Verified Integration & Parity Results (RTX 3050 6 GB)
+## 5. Verified Integration, P1 Fix & Safety Research Highlights (RTX 3050 6 GB)
 
-- **Standalone vs. Integrated Parity (real GPU, anonymized held-out samples):**
-  - Cardiac `LV` / `MYO` / `RV` (`M5_TTA`): **Dice agreement `1.000000`**, **`0` pixel diff**, exact box match, native NIfTI geometry verified.
-  - Prostate `whole_gland` (`B8`): **Dice agreement `1.000000`**, **`0` pixel diff**, exact box match, safety decision match (`accept == accept`), `b8_risk_score` `Δ = 2e-6`.
-- **10 Alternating Model Switches (`cardiac ↔ prostate`):** Zero output drift, flat steady-state VRAM (`361.07 MiB` cardiac / `359.73 MiB` prostate), peak VRAM **`2,761.73 MiB / 6,144 MiB`**, `10/10` rollback verified.
-- **Full Unload:** `POST /api/models/unload` (`{"unload_foundation": true}`) dropped allocated VRAM to **`0.0 MiB`**.
-- **Warm Latency (incl. switch):** Cardiac `~1.21–1.31 s` · Prostate `~3.17–3.32 s`.
-- **Unit, Guard & Failure Suite:** `9/9 PASSED`; live bad-index/cross-organ guards returned HTTP `400`; concurrent requests serialized cleanly (`[200, 200]`).
-- **Original Checkpoint Integrity:** `85/85` original files verified before & after testing (`0` mismatches).
-
-Detailed reports: [docs/INTEGRATION_TEST_REPORT.md](docs/INTEGRATION_TEST_REPORT.md), [docs/STANDALONE_VS_INTEGRATED_PARITY.md](docs/STANDALONE_VS_INTEGRATED_PARITY.md), [docs/MODEL_SWITCHING_REPORT.md](docs/MODEL_SWITCHING_REPORT.md), [docs/GPU_MEMORY_REPORT.md](docs/GPU_MEMORY_REPORT.md), [docs/ADAPTATION_ISOLATION_REPORT.md](docs/ADAPTATION_ISOLATION_REPORT.md), [docs/CHECKPOINT_INTEGRITY_REPORT.md](docs/CHECKPOINT_INTEGRITY_REPORT.md).
+- **P1 Prostate `B8` Mathematical Fix (`db034a8`):** Fixed `sigmoid(z)` vs linear z-score threshold bug & restored full `B7` catastrophe guards. Saved `2,184`-slice replay disagreements dropped **`273 → 1`** (`I2CVB_Case14 z=24`, proven B7 area collapse `relative_fg_change=0.9277`; `0` unexplained). `B8` discrimination (`AUROC = 0.5153`) is honestly unchanged.
+- **P4 Live GPU Backend Validation:** `19/19` automated/regression tests **PASS**; **`20` alternating switches** (`cardiac ↔ prostate`) with **`0` pixel drift**, **`20/20` exact rollback**, flat peak VRAM **`2,761.73 MiB / 6,144 MiB`**, `0.0 MiB` after unload, concurrent `[200, 200]`, simulated OOM recovery, missing temp checkpoint `503`, and **`85/85` original checkpoint SHA-256 integrity intact** ([docs/P4_FINAL_BACKEND_VALIDATION.md](docs/P4_FINAL_BACKEND_VALIDATION.md)).
+- **P2 Cardiac Safety Research (`5,688` saved + `960` RTX 3050 stress-test obs):** `M8` skipped `30/36` cells online; `P2-A..F` hit `AUROC@.005 = 0.76–0.85` yet lose to `M5`/`M9` in the conservative regime (`AUROC`–utility paradox); `param_drift` collapses to `AUROC@.010 = 0.20–0.30` under fixed `(steps, lr)` stress tests.
+- **P3 Prostate Safety Research (`2,184` slices, 5 outer LOSO sites + live GPU probe):** `B7 + EntDelta` (`post - pre`, opposite sign to cardiac!) reached exploratory `AUROC = 0.5729` (gain `+0.001846` vs `B8` `+0.001382`), but remains unstable across sites (`BMC 0.4899`); live FP32 vs FP16 caused only `3–12` px diff (`0/4` flips).
+- **P5 Publication-Quality Figures:** 15 figures (`300 DPI PNG + PDF + SVG`) in [docs/figures/](docs/figures/) + [docs/P5_FINAL_METRICS.csv](docs/P5_FINAL_METRICS.csv) + [docs/P5_BASELINE_COMPLIANCE_MATRIX.md](docs/P5_BASELINE_COMPLIANCE_MATRIX.md).
 
 ---
 
-## 6. Upstream Benchmark Summaries (Separate from Live Inference)
+## 6. Upstream Verified Benchmarks (Separate from Live Inference)
 
-- **Cardiac M&Ms V1 (3-seed × 4-vendor LOvO, `N=316`, `SharathSachin29/cardiac-mri`):** `M4/M5` vendor-macro 3D Dice: `LV=0.8800`, `MYO=0.7986`, `RV=0.8547`.
-- **Prostate SAML V1/V2 (6-site LOSO, `N=116`, `SharathSachin29/prostate-mri`):** `B8` mean 3D Dice per site: `HK=0.7694`, `BIDMC=0.6314`, `BMC=0.6507`, `I2CVB=0.4441`, `RUNMC=0.7219`, `UCL=0.6102` (oracle-box upper bound `0.9209`).
-
-*Live uploaded scans never report Dice/HD95 without independent ground truth.*
+- **Cardiac M&Ms V1 (`3`-seed × `4`-vendor LOVO, `N=316`, [cardiac-mri](https://github.com/SharathSachin29/cardiac-mri)):** `M5` vendor-macro 3D Dice: `LV = 0.8800`, `MYO = 0.7986`, `RV = 0.8547` (vs `M0` zero-shot `MYO = 0.4857`, `M12` nnU-Net 2D `50ep` `LV=0.8951 / MYO=0.8161 / RV=0.8546`).
+- **Prostate SAML V1/V2 (`5`-site outer LOSO `n=104`, `HK` exploratory, [prostate-mri](https://github.com/SharathSachin29/prostate-mri)):** `B8` 5-site macro Dice `0.6117` (`104`-pt wt `0.6262`, `HD95 = 33.39 mm`), `DecoderFT` 6-site macro `0.6909`, `nnU-Net 2D 100ep` `0.8251`, oracle GT-box diagnostic `0.9209`. External blind test `prostate158_test_001` (`n=1`): `B1 = 0.6735`, `B8 = 0.6679`, `nnU-Net 2D = 0.5999`.
 
 ---
 
-## 7. API & Future Frontend Roadmap
+## 7. Documentation Index
+- [QUICKSTART.md](QUICKSTART.md) · [CHANGELOG.md](CHANGELOG.md) · [docs/API_DOCUMENTATION.md](docs/API_DOCUMENTATION.md) · [docs/FRONTEND_INTEGRATION_GUIDE.md](docs/FRONTEND_INTEGRATION_GUIDE.md) · [docs/MODEL_INVENTORY.md](docs/MODEL_INVENTORY.md) · [docs/KNOWN_LIMITATIONS.md](docs/KNOWN_LIMITATIONS.md)
+- **P1–P6 Reports:** `docs/P1_*` · `docs/P4_*` · `docs/P5_*` · `docs/P6_*` (P2 & P3 full research artifacts live in sibling `SAFE-MedSAM-Safety-Audit`).
+- **Final Report:** [SAFE_MEDSAM_BACKEND_FINAL_REPORT.md](SAFE_MEDSAM_BACKEND_FINAL_REPORT.md).
 
-- REST API guide & `curl` examples: [docs/API_DOCUMENTATION.md](docs/API_DOCUMENTATION.md)
-- React / Next.js integration guide: [docs/FRONTEND_INTEGRATION_GUIDE.md](docs/FRONTEND_INTEGRATION_GUIDE.md)
-- Planned frontend (not built in this backend phase): unified dashboard, cardiac & prostate NIfTI viewers, slice/temporal-frame sliders, baseline-vs-adapted comparison, safety diagnostics, GPU monitor, and native NIfTI export.
-
----
-
-## 8. Key Limitations & Disclaimer
-
-See [docs/KNOWN_LIMITATIONS.md](docs/KNOWN_LIMITATIONS.md). Highlights: research prototype only (not for clinical use), single-slice 2D inference per request, no organ auto-classification, cardiac `M8` omitted online (`30/36` skipped cells), prostate `B8` weak cross-site discrimination (`AUROC 0.5153`), no DICOM support, and raw medical datasets excluded.
-
----
-
-## 9. Original Repositories & Citations
-
-- Cardiac standalone: [SharathSachin29/cardiac-mri](https://github.com/SharathSachin29/cardiac-mri) (`v1.0.0`)
-- Prostate standalone: [SharathSachin29/prostate-mri](https://github.com/SharathSachin29/prostate-mri)
-- Upstream MedSAM: [bowang-lab/MedSAM](https://github.com/bowang-lab/MedSAM) (Ma et al., *Nature Communications*, 2024)
-- Datasets (not redistributed): M&Ms (Campello et al., *IEEE TMI*, 2021), SAML (`PROMISE12`, `NCI-ISBI 2013`, `I2CVB`), and Prostate158.
-
-Code released under **Apache License 2.0** (see [LICENSE](LICENSE)).
+## 8. Limitations & Attribution
+Research prototype only — **not** for clinical diagnosis. Single-slice 2D API, no DICOM, no auto organ classifier, prostate weights kept local/private, weak `B8` harm discrimination (`AUROC 0.5153`), `HK` missing per-slice logs (`5`-site slice replay only).  
+Original repos: [SharathSachin29/cardiac-mri](https://github.com/SharathSachin29/cardiac-mri) · [SharathSachin29/prostate-mri](https://github.com/SharathSachin29/prostate-mri) · [bowang-lab/MedSAM](https://github.com/bowang-lab/MedSAM) (Ma et al., *Nature Communications*, 2024).  
+Code licensed under **Apache License 2.0** ([LICENSE](LICENSE)).
