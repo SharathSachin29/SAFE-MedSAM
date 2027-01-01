@@ -133,9 +133,18 @@ def extract_prostate_box(
     threshold: float = 0.35,
     min_area: int = 20,
     pad: int = 12,
+    largest_cc: bool = False,
 ) -> Optional[Tuple[int, int, int, int]]:
     h, w = orig_hw
-    ys, xs = np.where(prob_2d > threshold)
+    mask = prob_2d > threshold
+    if largest_cc and mask.any():
+        from scipy import ndimage
+
+        lbl, n_cc = ndimage.label(mask)
+        if n_cc > 1:
+            sizes = np.bincount(lbl.ravel())[1:]
+            mask = lbl == (int(np.argmax(sizes)) + 1)
+    ys, xs = np.where(mask)
     if ys.size < min_area:
         return None
     a, b = prob_2d.shape

@@ -69,13 +69,17 @@ Local API: `http://127.0.0.1:8000` · Swagger UI: `http://127.0.0.1:8000/docs`.
 
 ---
 
-## 5. Verified Integration, P1 Fix & Safety Research Highlights (RTX 3050 6 GB)
+## 5. Verified Integration, P1 Fix & P8–P12 Research Highlights (RTX 3050 6 GB)
 
-- **P1 Prostate `B8` Mathematical Fix (`db034a8`):** Fixed `sigmoid(z)` vs linear z-score threshold bug & restored full `B7` catastrophe guards. Saved `2,184`-slice replay disagreements dropped **`273 → 1`** (`I2CVB_Case14 z=24`, proven B7 area collapse `relative_fg_change=0.9277`; `0` unexplained). `B8` discrimination (`AUROC = 0.5153`) is honestly unchanged.
-- **P4 Live GPU Backend Validation:** `19/19` automated/regression tests **PASS**; **`20` alternating switches** (`cardiac ↔ prostate`) with **`0` pixel drift**, **`20/20` exact rollback**, flat peak VRAM **`2,761.73 MiB / 6,144 MiB`**, `0.0 MiB` after unload, concurrent `[200, 200]`, simulated OOM recovery, missing temp checkpoint `503`, and **`85/85` original checkpoint SHA-256 integrity intact** ([docs/P4_FINAL_BACKEND_VALIDATION.md](docs/P4_FINAL_BACKEND_VALIDATION.md)).
-- **P2 Cardiac Safety Research (`5,688` saved + `960` RTX 3050 stress-test obs):** `M8` skipped `30/36` cells online; `P2-A..F` hit `AUROC@.005 = 0.76–0.85` yet lose to `M5`/`M9` in the conservative regime (`AUROC`–utility paradox); `param_drift` collapses to `AUROC@.010 = 0.20–0.30` under fixed `(steps, lr)` stress tests.
-- **P3 Prostate Safety Research (`2,184` slices, 5 outer LOSO sites + live GPU probe):** `B7 + EntDelta` (`post - pre`, opposite sign to cardiac!) reached exploratory `AUROC = 0.5729` (gain `+0.001846` vs `B8` `+0.001382`), but remains unstable across sites (`BMC 0.4899`); live FP32 vs FP16 caused only `3–12` px diff (`0/4` flips).
-- **P5 Publication-Quality Figures:** 15 figures (`300 DPI PNG + PDF + SVG`) in [docs/figures/](docs/figures/) + [docs/P5_FINAL_METRICS.csv](docs/P5_FINAL_METRICS.csv) + [docs/P5_BASELINE_COMPLIANCE_MATRIX.md](docs/P5_BASELINE_COMPLIANCE_MATRIX.md).
+- **P8 Prostate Localization Breakthrough (Zero Retraining, 6 Sites, `n=116` pts):**
+  - **`L3` (largest connected component, single-slice):** Jumps 6-site macro 3D Dice **`0.6284 → 0.6956` (`+6.72 pp` macro / `+7.71 pp` pt-wt)** and cuts HD95 **`33.17 → 27.32 mm`** (opt-in `largest_cc=True` helper added; default `L0` preserved for P1–P7 parity).
+  - **`L5` (`L3` + volume gap≤2 interpolation):** Reaches **`0.7071` (`+8.77 pp` pt-wt)**, slashing HD95 **`33.17 → 20.78 mm` (`-12.39 mm`)** and lifting worst site `I2CVB` **`0.4398 → 0.6158` (`+17.60 pp`)**.
+  - Quantified `pad=12` vs `pad=4` oracle penalty (**`-5.00 pp`**: `Oracle_pad4_B1 = 0.9391` vs `Oracle_pad12_B1 = 0.8891`).
+- **P9 Benefit-Aware Expected-Gain Safety (Strictly Source-Only):** `S3_Ridge` / `S7_Ridge_PlusGuard` flipped cardiac C1 `excess_vs_m9` from `-0.00027 → +0.000138` and **beat `Always_Accept` in `16/16` cardiac C2 stress-test vendor-regime cells** (`Huber ρ = +0.3440`, `p = 4.52e-8` at `5, 5e-4`). Failed OOD on prostate (`R² = -0.0943`).
+- **P1 Prostate `B8` Fix (`db034a8`):** Linear z-score + full `B7` catastrophe guard; replay disagreements dropped **`273 → 1`** (`0` unexplained; `AUROC = 0.5153` unchanged).
+- **P12 / P4 Live GPU Backend Validation:** `22/22` automated/regression tests **PASS**; **`20` alternating switches** (`cardiac ↔ prostate`) with **`0` px drift**, **`20/20` rollback**, flat peak VRAM **`2,761.73 MiB / 6,144 MiB`**, `unshare -rn` offline GPU test **PASS**, and **`85/85` original checkpoint SHA-256 intact**.
+- **22 Publication-Quality Figures (`docs/figures/fig01`–`fig22`, 300 DPI PNG + PDF + SVG):** Covers Dice, HD95, adaptation gain, NT, AUROC/AUPRC, risk-coverage, vendor/site generalization, ablations, VRAM, FP32/FP16 sensitivity, P8 localization diagnostics, and P9 expected-gain wins.
+- **Full Summary & Academic Audit:** [docs/P12_CONSOLIDATED_RESEARCH_SUMMARY.md](docs/P12_CONSOLIDATED_RESEARCH_SUMMARY.md) · [docs/P12_CANDIDATE_CLASSIFICATION.md](docs/P12_CANDIDATE_CLASSIFICATION.md) · [docs/P12_PROPOSED_RETRAINING_PLAN.md](docs/P12_PROPOSED_RETRAINING_PLAN.md) · [SAFE_MEDSAM_P8_P12_FINAL_REPORT.md](SAFE_MEDSAM_P8_P12_FINAL_REPORT.md).
 
 ---
 
