@@ -155,6 +155,38 @@ def extract_prostate_box(
     return (x1, y1, x2, y2) if (x2 > x1 and y2 > y1) else None
 
 
+def interpolate_volume_boxes_l5(
+    boxes: Sequence[Optional[Tuple[int, int, int, int]]],
+    max_gap: int = 2,
+) -> List[Optional[Tuple[int, int, int, int]]]:
+    """Research-only P8 L5 volume-context filter: longest contiguous z-run (gaps <= max_gap) with linear gap fill.
+
+    Operates strictly on one single patient volume with zero cross-patient state.
+    """
+    out: List[Optional[Tuple[int, int, int, int]]] = [None] * len(boxes)
+    det = [i for i, b in enumerate(boxes) if b is not None]
+    if not det:
+        return out
+    runs: List[List[int]] = [[det[0]]]
+    for i in det[1:]:
+        if i - runs[-1][-1] <= max_gap + 1:
+            runs[-1].append(i)
+        else:
+            runs.append([i])
+    best = max(runs, key=len)
+    for i in best:
+        out[i] = boxes[i]
+    for a, b in zip(best[:-1], best[1:]):
+        if b - a > 1:
+            ba = np.asarray(boxes[a], dtype=np.float32)
+            bb = np.asarray(boxes[b], dtype=np.float32)
+            for k in range(a + 1, b):
+                t = (k - a) / float(b - a)
+                bk = np.round((1.0 - t) * ba + t * bb).astype(int)
+                out[k] = (int(bk[0]), int(bk[1]), int(max(bk[0] + 1, bk[2])), int(max(bk[1] + 1, bk[3])))
+    return out
+
+
 def scale_box_to_1024(box: Sequence[float], orig_h: int, orig_w: int, target_size: int = 1024) -> np.ndarray:
     arr = np.asarray(box, dtype=np.float32).reshape(-1, 4)
     scale = np.array([orig_w, orig_h, orig_w, orig_h], dtype=np.float32)

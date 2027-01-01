@@ -17,6 +17,10 @@ class LocalizeRequest(BaseModel):
     frame_index: int = Field(0, ge=0, description="Temporal frame index for 4D cardiac cine MRI (ignored for 3D).")
     structures: Optional[List[str]] = Field(None, description="Cardiac structures subset: LV, MYO, RV.")
     structure: Optional[str] = Field(None, description="Single structure: whole_gland for prostate.")
+    localization_mode: Literal["L0", "L3", "L5"] = Field(
+        "L0",
+        description="Prostate-only localization mode. L0=backward-compatible default union box; L3=single-slice largest CC; L5=recommended mode for compatible 3D prostate volumes (volume-context longest-run + gap<=2 interpolation on the single uploaded volume only).",
+    )
 
 
 class SegmentRequest(BaseModel):
@@ -32,6 +36,10 @@ class SegmentRequest(BaseModel):
     mode: Optional[str] = Field(
         None,
         description="Organ-specific inference mode. Cardiac: M5_TTA, M1, locator. Prostate: B0..B8 (default B8).",
+    )
+    localization_mode: Literal["L0", "L3", "L5"] = Field(
+        "L0",
+        description="Prostate-only localization mode. L0=backward-compatible default union box; L3=single-slice largest CC; L5=recommended mode for compatible 3D prostate volumes (volume-context longest-run + gap<=2 interpolation on the single uploaded volume only).",
     )
     enable_tta: Optional[bool] = Field(
         None,
